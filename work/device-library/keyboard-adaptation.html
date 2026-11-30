@@ -33,6 +33,24 @@ main,nav{max-width:1540px}.hero{padding-block:27px 22px}.hero h1{font-size:clamp
 .case .preview-note{margin:4px 0}.board-footer{padding:9px 16px;font-size:12px;color:var(--muted);line-height:1.6}
 .board-footer p+p{margin-top:4px}.actions output{min-width:5.5em;text-align:center;color:#355961;font-size:12px}
 @media(max-width:600px){.board-title{padding:12px}.board{max-height:72vh}.device-actions button{min-height:44px}}
+
+.case{grid-row:span 8;position:relative;min-width:154px}
+#comparison{grid-template-rows:repeat(8,auto)}
+.tier-label{grid-row:1;min-height:26px;white-space:nowrap;color:#075d65;font-weight:700;font-size:12px}
+.case.tier-start:not(:first-child)::before{content:"";position:absolute;top:-8px;bottom:-8px;left:-12px;border-left:2px solid #578488;pointer-events:none}
+.case.tier-start .tier-label{background:#d8ece9;border-radius:6px;padding:3px 6px}
+.height-values{width:100%;min-height:38px;text-align:left;background:#fff;border:1px solid #bcd1d6;border-radius:7px;padding:5px 7px;color:#24444e;font-size:11px;line-height:1.5}
+.height-values span{display:block}.height-values:hover{background:#e7f4f2}
+.workbench:fullscreen,.workbench.expanded{display:flex;flex-direction:column;border-radius:0;background:#fff}
+.workbench.expanded{position:fixed;inset:0;z-index:20}.workbench:fullscreen .board,.workbench.expanded .board{flex:1;min-height:0;max-height:none}.workbench .board-footer{flex:none}
+.workbench dialog{border:1px solid var(--line);border-radius:14px;padding:20px;width:min(520px,calc(100% - 32px));color:var(--ink)}
+.workbench dialog::backdrop{background:#172b37a0}.workbench dialog form{display:grid;gap:9px}.workbench dialog label{font-size:13px;font-weight:700}
+.workbench dialog input,.workbench dialog select{font:inherit;padding:6px;border:1px solid #bcd1d6;border-radius:6px;width:100%}
+.dialog-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}.dialog-actions button{background:#fff;border:1px solid #bcd1d6;border-radius:7px;padding:0 10px}
+.dialog-actions button[type=submit]{background:#075d65;color:#fff}
+.ruler-space{overflow:auto;padding:12px 8px}#ruler{height:18px;border:2px solid #075d65;border-top:none;box-sizing:content-box;border-inline-width:0;position:relative}
+#ruler::before,#ruler::after{position:absolute;content:"";bottom:0;height:16px;border-left:2px solid #075d65}#ruler::before{left:0}#ruler::after{left:100%}
+#edit-error{color:#922a21;font-size:13px}
 </style>
 </head>
 <body>
@@ -40,18 +58,43 @@ main,nav{max-width:1540px}.hero{padding-block:27px 22px}.hero h1{font-size:clamp
 <main>
 <section class="hero"><h1>设备适配规则</h1><p>1130 旧版规则 · 屏幕分档、键盘高度与分离布局</p></section>
 <section class="comparison" aria-labelledby="comparison-title">
-<div class="workbench">
-<div class="board-title"><div><h2 id="comparison-title">设备适配工作台</h2><p class="muted">8 个样例按物理短边从小到大排列 · 同一比例 · 底边对齐</p></div>
+<div class="workbench" id="workbench">
+<div class="board-title"><div><h2 id="comparison-title">设备适配工作台</h2><p class="muted">按物理短边升序排列 · 统一比例 · 底边对齐</p></div>
 <div class="actions" role="group" aria-label="画布操作">
 <button id="all-portrait" type="button">全部竖屏</button><button id="all-landscape" type="button">全部横屏</button>
-<button id="zoom-out" type="button" aria-label="缩小">−</button><output id="scale"></output><button id="zoom-in" type="button" aria-label="放大">＋</button>
+<button id="zoom-out" type="button" aria-label="缩小">−</button><output id="scale" aria-live="polite"></output><button id="zoom-in" type="button" aria-label="放大">＋</button>
 <button id="fit" type="button">适合窗口</button>
+<button id="add-device" type="button">添加设备</button><button id="calibrate" type="button">校准屏幕</button>
+<button id="real-size" type="button" aria-pressed="false">校准尺寸 1:1</button><button id="fullscreen" type="button" aria-pressed="false">全屏</button>
 </div></div>
 <div class="board" id="board" tabindex="0" role="region" aria-label="可滚动的设备画布"><div id="comparison"></div></div>
-<div class="board-footer"><p>横向滚动画布查看更多设备。可独立旋转、切换分离键盘和点击键帽试键。比例为屏幕示意比例。</p>
-<p>原图分界点（mm）　64 · 68 · 73 · 75 · 90 · 139 · 150 · 170 · 200 · 228。超级小屏和超级屏幕在原图中缺少完整键盘参数。</p></div>
+<div class="board-footer"><p>横向滚动画布查看更多设备。可独立旋转、切换分离键盘和点击键帽试键。校准后可使用 1:1 显示。</p>
+<p>画布按短边分为直板手机（≤90 mm）、折叠屏（>90 至 150 mm）、平板（>150 mm）。设备库的机身形态可能与画布档位不同。原图分界点（mm）　64 · 68 · 73 · 75 · 90 · 139 · 150 · 170 · 200 · 228。超级小屏和超级屏幕在原图中缺少完整键盘参数。</p></div>
+<dialog id="picker" aria-labelledby="picker-title"><form id="add-form">
+<h3 id="picker-title">从设备库添加屏幕</h3>
+<label for="device-search">搜索品牌、型号或屏幕</label><input id="device-search" type="search" autocomplete="off">
+<label for="device-choice">设备屏幕</label><select id="device-choice" size="7" required></select>
+<p class="caption" id="search-status" aria-live="polite"></p>
+<div class="dialog-actions"><button type="button" data-close="picker">取消</button><button id="confirm-device" type="submit">添加到画布</button></div>
+</form></dialog>
+<dialog id="calibration" aria-labelledby="calibration-title"><form id="calibration-form">
+<h3 id="calibration-title">手动校准屏幕</h3><p>用实体尺测量下方线段，调整到所选长度后保存。</p>
+<label for="reference">参考长度</label><select id="reference"><option value="50">50 mm</option><option value="100">100 mm</option><option value="85.6">85.6 mm（标准卡片长边）</option></select>
+<div class="ruler-space"><div id="ruler"></div></div>
+<label for="calib-range">调整标尺</label><input id="calib-range" type="range" min="0.5" max="12" step="0.005">
+<label for="calib-value">CSS px/mm</label><input id="calib-value" type="number" min="0.5" max="12" step="any" required>
+<div class="dialog-actions"><button type="button" data-close="calibration">取消</button><button type="submit">保存并应用 1:1</button></div>
+</form></dialog>
+<dialog id="height-editor" aria-labelledby="height-title"><form id="height-form">
+<h3 id="height-title">修改键盘高度</h3><p id="height-context"></p>
+<label for="edit-toolbar">工具条（mm）</label><input id="edit-toolbar" type="number" min="0" step="0.01" required>
+<label for="edit-keys">键盘区（mm）</label><input id="edit-keys" type="number" min="0" step="0.01" required>
+<label for="edit-inset">底部抬高（mm）</label><input id="edit-inset" type="number" min="0" step="0.01" required>
+<p id="edit-error" role="alert"></p>
+<div class="dialog-actions"><button id="reset-height" type="button">恢复默认</button><button type="button" data-close="height-editor">取消</button><button type="submit">应用</button></div>
+</form></dialog>
 </div>
-<template id="preview-template"><article class="case"><h3></h3><div class="device-actions"><button data-part="rotate" type="button"></button><button data-part="split" type="button" aria-pressed="false">分离</button></div><div class="device" data-part="device"><span class="sensor" aria-hidden="true"></span><div class="status" aria-hidden="true"><span>09:41</span><span>5G ▰</span></div><div class="sample"><strong>便签</strong><p data-part="sample">今天的灵感</p></div><div class="ime"><div class="toolbar" data-part="toolbar"><span>搜狗</span><span>剪贴板</span><span>设置</span></div><div class="keyarea" data-part="keys" aria-label="可点击的示意键盘"></div><div class="inset" data-part="inset"><i></i></div></div></div><div class="short-edge"></div><div class="screen-dimensions"></div><details><summary>适配参数</summary><ul class="metrics"></ul><p class="caption preview-note"></p></details></article></template>
+<template id="preview-template"><article class="case"><div class="tier-label"></div><h3></h3><div class="device-actions"><button data-part="rotate" type="button"></button><button data-part="split" type="button" aria-pressed="false">分离</button><button data-part="remove" type="button">移除</button></div><div class="device" data-part="device"><span class="sensor" aria-hidden="true"></span><div class="status" aria-hidden="true"><span>09:41</span><span>5G ▰</span></div><div class="sample"><strong>便签</strong><p data-part="sample">今天的灵感</p></div><div class="ime"><div class="toolbar" data-part="toolbar"><span>搜狗</span><span>剪贴板</span><span>设置</span></div><div class="keyarea" data-part="keys" aria-label="可点击的示意键盘"></div><div class="inset" data-part="inset"><i></i></div></div></div><div class="short-edge"></div><div class="screen-dimensions"></div><button class="height-values" data-part="edit" type="button"></button><details><summary>适配参数</summary><ul class="metrics"></ul><p class="caption preview-note"></p></details></article></template>
 </section>
 <section class="content"><h2>设备分档</h2><p>按原图的物理短边分界点（mm）排列。设备标称英寸为对角线尺寸，可用于查找机型。</p>
 <div class="table" tabindex="0" role="region" aria-label="设备分档表"><table><thead><tr><th>设备类别</th><th>短边分界点</th><th>典型形态</th></tr></thead><tbody>
@@ -85,11 +128,10 @@ main,nav{max-width:1540px}.hero{padding-block:27px 22px}.hero h1{font-size:clamp
 </ul></details></section>
 <footer><a href="https://www.figma.com/design/XEqop0D0ogQlRW8BVZyqXU/?node-id=22895-147671">来源 · 1130 适配规则</a></footer>
 </main>
+<script id="keyboard-catalog" type="application/json">__KEYBOARD_CATALOG__</script>
 <script>
 const models = [
-  {name:'手机 · 1060 px 样例', short:66.45, ratio:2.084, type:'phone', portrait:[8.71,41.89,1.54], landscape:[6.4,29.91,0], estimated:true},
-  {name:'手机 · 1080 px 样例', short:69.4, ratio:1.997, type:'phone', portrait:[9.13,43.79,1.54], landscape:[6.94,34.21,0], estimated:true},
-  {name:'手机 · 1260 px 样例', short:72.7, ratio:1.983, type:'phone', portrait:[9.52,45.83,1.54], landscape:[6.94,34.21,0], estimated:true},
+  {name:'1080 px 手机样例', short:69.4, ratio:1.997, type:'phone', portrait:[9.13,43.79,1.54], landscape:[6.94,34.21,0], estimated:true},
   {name:'小折叠 · Find N2 展开样例', short:132.2, ratio:1.17, type:'fold', portrait:[9,43.72,2.78], split:[54.5,5,6]},
   {name:'大折叠 · Mate Xs 2 展开样例', short:139.3, ratio:1.07, type:'fold', portrait:[9.22,44.35,2.78], split:[54.5,5,6]},
   {name:'小屏 Pad · 11 英寸档', short:154.84, ratio:1.29, type:'pad', portrait:[13.4,58.7,3.8], split:[58.5,3,15]},
@@ -130,23 +172,36 @@ function makeGroup(layout, width) {
   return group;
 }
 
-function render(card, item, direction, split, scale) {
+function defaultHeights(item, direction) {
+  const fallback = caps[item.type][direction].map(value => item.short * value / 100);
+  const raw = item.type === 'pad' && direction === 'landscape'
+    ? [fallback[0],fallback[1],item.portrait[2]]
+    : (item[direction] || item.portrait);
+  return raw.map((value,index) => Math.min(value,fallback[index]));
+}
+
+const heightLabels = ['工具条','键盘区','底部抬高'];
+
+function render(card, item, direction, split, scale, override) {
   const part = name => card.querySelector('[data-part="' + name + '"]');
   const keys = part('keys');
   const sample = part('sample');
   const isLandscape = direction === 'landscape';
   const padLandscape = item.type === 'pad' && isLandscape;
-  const limit = caps[item.type][direction];
-  const fallback = limit.map(value => item.short * value / 100);
-  const raw = padLandscape ? [fallback[0],fallback[1],item.portrait[2]] : (item[direction] || item.portrait);
-  const heights = raw.map((value,index) => Math.min(value,fallback[index]));
+  const heights = override || defaultHeights(item,direction);
+  part('edit').replaceChildren(...heights.map((height,index) => {
+    const label = document.createElement('span');
+    label.textContent = heightLabels[index] + '  ' + mm(height);
+    return label;
+  }));
+  part('edit').setAttribute('aria-label',item.name + '，修改键盘高度');
   const physicalWidth = isLandscape ? item.short * item.ratio : item.short;
   const physicalHeight = isLandscape ? item.short : item.short * item.ratio;
   const frame = item.type === 'phone' ? 10 : 14;
   const pixels = value => value * scale;
   const device = part('device');
   device.classList.toggle('pad',item.type !== 'phone');
-  card.style.width = Math.max(112, pixels(physicalWidth) + frame) + 'px';
+  card.style.width = Math.max(154, pixels(physicalWidth) + frame) + 'px';
   card.querySelector('.screen-dimensions').textContent =
     physicalWidth.toFixed(1) + ' × ' + physicalHeight.toFixed(1) + ' mm';
   part('rotate').textContent = (isLandscape ? '横屏' : '竖屏') + ' ↻';
@@ -190,9 +245,10 @@ function render(card, item, direction, split, scale) {
     row.append(label,amount);
     return row;
   }));
-  const notes = ['高度按主标注与短边上限取较小值。'];
-  if (item.estimated) notes.push('短边按原图工具栏尺寸及其占比估算。');
-  if (padLandscape) notes.push('原图未单列横屏底部，预览沿用竖屏值。');
+  const notes = [override ? '当前使用手动高度。' : '高度按主标注与短边上限取较小值。'];
+  if (item.id) notes.push('设备尺寸来自设备库，高度默认参考所在档位的最近样例。');
+  if (item.estimated && !item.id) notes.push('短边按原图工具栏尺寸及其占比估算。');
+  if (padLandscape && !override) notes.push('原图未单列横屏底部，预览沿用竖屏值。');
   if (split) notes.push('预览优先按间距比例上限，键区居中，实际留白随屏宽变化。');
   card.querySelector('.preview-note').textContent = notes.join('');
   keys.onclick = event => {
@@ -210,28 +266,52 @@ const canvas = byId('comparison');
 const board = byId('board');
 let scale = 1.15;
 let fitting = false;
-const previews = [...models].sort((first, second) => first.short - second.short).map(item => {
+const previews = [];
+const tierNames = {phone:'直板手机 ≤90 mm',fold:'折叠屏 90–150 mm',pad:'平板 >150 mm'};
+function sizeTier(short) {
+  return short <= 90 ? 'phone' : short <= 150 ? 'fold' : 'pad';
+}
+
+function insertPreview(item) {
   const card = byId('preview-template').content.firstElementChild.cloneNode(true);
   card.querySelector('h3').textContent = item.name;
   card.querySelector('.short-edge').textContent = '短边 ' + (item.estimated ? '≈ ' : '') + mm(item.short);
-  const rotate = card.querySelector('[data-part="rotate"]');
-  const split = card.querySelector('[data-part="split"]');
-  split.hidden = !item.split;
-  const preview = {card, item, direction:'portrait', split:false};
-  rotate.onclick = () => {
+  const control = name => card.querySelector('[data-part="' + name + '"]');
+  const preview = {card,item,direction:'portrait',split:false,overrides:{}};
+  control('split').hidden = !item.split;
+  control('remove').hidden = !item.id;
+  control('remove').onclick = () => {
+    previews.splice(previews.indexOf(preview),1);
+    syncAxis();
+  };
+  control('rotate').onclick = () => {
     preview.direction = preview.direction === 'portrait' ? 'landscape' : 'portrait';
     updateCanvas();
   };
-  split.onclick = () => {
+  control('split').onclick = () => {
     preview.split = !preview.split;
     drawPreview(preview);
   };
-  canvas.append(card);
+  control('edit').onclick = () => openHeightEditor(preview);
+  previews.push(preview);
   return preview;
-});
+}
 
-function drawPreview({card,item,direction,split}) {
-  render(card,item,direction,split,scale);
+function syncAxis() {
+  previews.sort((first,second) => first.item.short - second.item.short);
+  let previous = '';
+  for (const {card,item} of previews) {
+    const type = sizeTier(item.short);
+    card.classList.toggle('tier-start',type !== previous);
+    card.querySelector('.tier-label').textContent = type !== previous ? tierNames[type] : '';
+    previous = type;
+  }
+  canvas.replaceChildren(...previews.map(preview => preview.card));
+  updateCanvas();
+}
+
+function drawPreview({card,item,direction,split,overrides}) {
+  render(card,item,direction,split,scale,overrides[direction]);
 }
 
 function fitScale() {
@@ -242,7 +322,7 @@ function fitScale() {
     const candidate = (low + high) / 2;
     const width = previews.reduce((sum,{item,direction}) => {
       const screen = item.short * (direction === 'landscape' ? item.ratio : 1);
-      return sum + Math.max(112,screen * candidate + (item.type === 'phone' ? 10 : 14));
+      return sum + Math.max(154,screen * candidate + (item.type === 'phone' ? 10 : 14));
     },0);
     if (width > available) high = candidate;
     else low = candidate;
@@ -251,8 +331,15 @@ function fitScale() {
 }
 
 function updateCanvas() {
+  if (realSize && !validCalibration()) {
+    realSize = false;
+    fitting = true;
+    calibrationStatus = '显示配置已变化，请重新校准。';
+  }
   if (fitting) scale = fitScale();
-  byId('scale').textContent = scale.toFixed(2) + ' px/mm';
+  byId('real-size').setAttribute('aria-pressed', String(realSize));
+  byId('scale').title = calibrationStatus;
+  byId('scale').textContent = (realSize ? '1:1 · ' : '') + scale.toFixed(2) + ' px/mm';
   previews.forEach(drawPreview);
 }
 
@@ -263,6 +350,7 @@ function setOrientation(direction) {
 
 function zoom(factor) {
   fitting = false;
+  realSize = false;
   scale = Math.min(3,Math.max(.55,scale * factor));
   updateCanvas();
 }
@@ -273,11 +361,156 @@ byId('zoom-out').onclick = () => zoom(1/1.2);
 byId('zoom-in').onclick = () => zoom(1.2);
 byId('fit').onclick = () => {
   fitting = true;
+  realSize = false;
   updateCanvas();
   board.scrollLeft = 0;
 };
-window.addEventListener('resize', () => { if (fitting) updateCanvas(); });
-updateCanvas();
+const catalog = JSON.parse(byId('keyboard-catalog').textContent);
+const catalogById = new Map(catalog.map(item => [item.id,item]));
+const search = byId('device-search');
+const choices = byId('device-choice');
+function refreshPicker() {
+  const query = search.value.trim().toLowerCase();
+  const added = new Set(previews.map(preview => preview.item.id));
+  const matches = catalog.filter(item => !added.has(item.id) && item.name.toLowerCase().includes(query));
+  choices.replaceChildren(...matches.map(item => new Option(item.name + ' · ' + mm(item.short),item.id)));
+  choices.selectedIndex = matches.length ? 0 : -1;
+  byId('confirm-device').disabled = !matches.length;
+  byId('search-status').textContent = matches.length ? matches.length + ' 个屏幕' : '没有匹配的可添加屏幕';
+}
+search.oninput = refreshPicker;
+byId('add-device').onclick = () => {
+  search.value = '';
+  refreshPicker();
+  byId('picker').showModal();
+  search.focus();
+};
+function catalogPreview(screen) {
+  const type = sizeTier(screen.short);
+  const nearest = models.filter(item => item.type === type).reduce((best,item) =>
+    Math.abs(item.short - screen.short) < Math.abs(best.short - screen.short) ? item : best);
+  return {...nearest,...screen,type,estimated:true};
+}
+byId('add-form').onsubmit = event => {
+  event.preventDefault();
+  const screen = catalogById.get(choices.value);
+  if (!screen || previews.some(preview => preview.item.id === screen.id)) return;
+  const preview = insertPreview(catalogPreview(screen));
+  syncAxis();
+  byId('picker').close();
+  preview.card.scrollIntoView({block:'nearest',inline:'center'});
+};
+
+const editFields = ['edit-toolbar','edit-keys','edit-inset'].map(byId);
+let editing;
+function openHeightEditor(preview) {
+  editing = preview;
+  const {item,direction,overrides} = preview;
+  byId('height-context').textContent = item.name + ' · ' + (direction === 'portrait' ? '竖屏' : '横屏');
+  const values = overrides[direction] || defaultHeights(item,direction);
+  editFields.forEach((field,index) => { field.value = values[index].toFixed(2); });
+  byId('edit-error').textContent = '';
+  byId('height-editor').showModal();
+}
+byId('height-form').onsubmit = event => {
+  event.preventDefault();
+  const values = editFields.map(field => field.valueAsNumber);
+  const {item,direction} = editing;
+  const height = direction === 'portrait' ? item.short * item.ratio : item.short;
+  if (values.some(value => !Number.isFinite(value) || value < 0) || values.reduce((sum,value) => sum + value,0) > height) {
+    byId('edit-error').textContent = '三项高度之和不能超过屏幕高度 ' + mm(height) + '。';
+    return;
+  }
+  editing.overrides[direction] = values;
+  drawPreview(editing);
+  byId('height-editor').close();
+};
+byId('reset-height').onclick = () => {
+  delete editing.overrides[editing.direction];
+  drawPreview(editing);
+  byId('height-editor').close();
+};
+
+const calibrationKey = 'deviceAtlasCalibration';
+let calibration;
+let calibrationStatus = '';
+let realSize = false;
+try { calibration = JSON.parse(localStorage.getItem(calibrationKey)); } catch {}
+function displaySignature() {
+  return {dpr:window.devicePixelRatio || 1,width:window.screen.width,height:window.screen.height};
+}
+function validCalibration() {
+  const current = displaySignature();
+  return Number.isFinite(calibration?.pxPerMm) && calibration.pxPerMm >= .5 && calibration.pxPerMm <= 12 &&
+    Object.keys(current).every(key => calibration.signature?.[key] === current[key]);
+}
+function updateRuler() {
+  const pxPerMm = byId('calib-value').valueAsNumber;
+  if (pxPerMm >= .5 && pxPerMm <= 12) byId('ruler').style.width = pxPerMm * Number(byId('reference').value) + 'px';
+}
+function openCalibration() {
+  byId('calib-value').value = byId('calib-range').value = validCalibration() ? calibration.pxPerMm : 3.78;
+  updateRuler();
+  byId('calibration').showModal();
+}
+byId('calibrate').onclick = openCalibration;
+byId('reference').onchange = updateRuler;
+byId('calib-range').oninput = () => {
+  byId('calib-value').value = byId('calib-range').value;
+  updateRuler();
+};
+byId('calib-value').oninput = () => {
+  byId('calib-range').value = byId('calib-value').value;
+  updateRuler();
+};
+function applyCalibration() {
+  fitting = false;
+  realSize = true;
+  scale = calibration.pxPerMm;
+  updateCanvas();
+}
+byId('real-size').onclick = () => validCalibration() ? applyCalibration() : openCalibration();
+byId('calibration-form').onsubmit = event => {
+  event.preventDefault();
+  calibration = {pxPerMm:byId('calib-value').valueAsNumber,signature:displaySignature(),referenceMm:Number(byId('reference').value)};
+  calibrationStatus = '';
+  try { localStorage.setItem(calibrationKey,JSON.stringify(calibration)); } catch {
+    calibrationStatus = '校准仅在当前页面有效。';
+  }
+  byId('calibration').close();
+  applyCalibration();
+};
+document.querySelectorAll('[data-close]').forEach(button => {
+  button.onclick = () => byId(button.dataset.close).close();
+});
+
+const workspace = byId('workbench');
+function syncFullscreen() {
+  const active = document.fullscreenElement === workspace || workspace.classList.contains('expanded');
+  byId('fullscreen').textContent = active ? '退出全屏' : '全屏';
+  byId('fullscreen').setAttribute('aria-pressed',String(active));
+  updateCanvas();
+}
+byId('fullscreen').onclick = async () => {
+  if (document.fullscreenElement === workspace) return document.exitFullscreen();
+  if (workspace.classList.contains('expanded')) {
+    workspace.classList.remove('expanded');
+    syncFullscreen();
+    return;
+  }
+  try { await workspace.requestFullscreen(); }
+  catch { workspace.classList.add('expanded'); syncFullscreen(); }
+};
+document.addEventListener('fullscreenchange',syncFullscreen);
+document.addEventListener('keydown',event => {
+  if (event.key === 'Escape' && !workspace.querySelector('dialog[open]') && workspace.classList.contains('expanded')) {
+    workspace.classList.remove('expanded');
+    syncFullscreen();
+  }
+});
+window.addEventListener('resize', () => { if (fitting || realSize) updateCanvas(); });
+models.forEach(insertPreview);
+syncAxis();
 </script>
 </body>
 </html>

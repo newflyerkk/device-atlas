@@ -33,6 +33,24 @@ main,nav{max-width:1540px}.hero{padding-block:27px 22px}.hero h1{font-size:clamp
 .case .preview-note{margin:4px 0}.board-footer{padding:9px 16px;font-size:12px;color:var(--muted);line-height:1.6}
 .board-footer p+p{margin-top:4px}.actions output{min-width:5.5em;text-align:center;color:#355961;font-size:12px}
 @media(max-width:600px){.board-title{padding:12px}.board{max-height:72vh}.device-actions button{min-height:44px}}
+
+.case{grid-row:span 8;position:relative;min-width:154px}
+#comparison{grid-template-rows:repeat(8,auto)}
+.tier-label{grid-row:1;min-height:26px;white-space:nowrap;color:#075d65;font-weight:700;font-size:12px}
+.case.tier-start:not(:first-child)::before{content:"";position:absolute;top:-8px;bottom:-8px;left:-12px;border-left:2px solid #578488;pointer-events:none}
+.case.tier-start .tier-label{background:#d8ece9;border-radius:6px;padding:3px 6px}
+.height-values{width:100%;min-height:38px;text-align:left;background:#fff;border:1px solid #bcd1d6;border-radius:7px;padding:5px 7px;color:#24444e;font-size:11px;line-height:1.5}
+.height-values span{display:block}.height-values:hover{background:#e7f4f2}
+.workbench:fullscreen,.workbench.expanded{display:flex;flex-direction:column;border-radius:0;background:#fff}
+.workbench.expanded{position:fixed;inset:0;z-index:20}.workbench:fullscreen .board,.workbench.expanded .board{flex:1;min-height:0;max-height:none}.workbench .board-footer{flex:none}
+.workbench dialog{border:1px solid var(--line);border-radius:14px;padding:20px;width:min(520px,calc(100% - 32px));color:var(--ink)}
+.workbench dialog::backdrop{background:#172b37a0}.workbench dialog form{display:grid;gap:9px}.workbench dialog label{font-size:13px;font-weight:700}
+.workbench dialog input,.workbench dialog select{font:inherit;padding:6px;border:1px solid #bcd1d6;border-radius:6px;width:100%}
+.dialog-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}.dialog-actions button{background:#fff;border:1px solid #bcd1d6;border-radius:7px;padding:0 10px}
+.dialog-actions button[type=submit]{background:#075d65;color:#fff}
+.ruler-space{overflow:auto;padding:12px 8px}#ruler{height:18px;border:2px solid #075d65;border-top:none;box-sizing:content-box;border-inline-width:0;position:relative}
+#ruler::before,#ruler::after{position:absolute;content:"";bottom:0;height:16px;border-left:2px solid #075d65}#ruler::before{left:0}#ruler::after{left:100%}
+#edit-error{color:#922a21;font-size:13px}
 </style>
 </head>
 <body>
@@ -40,18 +58,43 @@ main,nav{max-width:1540px}.hero{padding-block:27px 22px}.hero h1{font-size:clamp
 <main>
 <section class="hero"><h1>设备适配规则</h1><p>1130 旧版规则 · 屏幕分档、键盘高度与分离布局</p></section>
 <section class="comparison" aria-labelledby="comparison-title">
-<div class="workbench">
-<div class="board-title"><div><h2 id="comparison-title">设备适配工作台</h2><p class="muted">8 个样例按物理短边从小到大排列 · 同一比例 · 底边对齐</p></div>
+<div class="workbench" id="workbench">
+<div class="board-title"><div><h2 id="comparison-title">设备适配工作台</h2><p class="muted">按物理短边升序排列 · 统一比例 · 底边对齐</p></div>
 <div class="actions" role="group" aria-label="画布操作">
 <button id="all-portrait" type="button">全部竖屏</button><button id="all-landscape" type="button">全部横屏</button>
-<button id="zoom-out" type="button" aria-label="缩小">−</button><output id="scale"></output><button id="zoom-in" type="button" aria-label="放大">＋</button>
+<button id="zoom-out" type="button" aria-label="缩小">−</button><output id="scale" aria-live="polite"></output><button id="zoom-in" type="button" aria-label="放大">＋</button>
 <button id="fit" type="button">适合窗口</button>
+<button id="add-device" type="button">添加设备</button><button id="calibrate" type="button">校准屏幕</button>
+<button id="real-size" type="button" aria-pressed="false">校准尺寸 1:1</button><button id="fullscreen" type="button" aria-pressed="false">全屏</button>
 </div></div>
 <div class="board" id="board" tabindex="0" role="region" aria-label="可滚动的设备画布"><div id="comparison"></div></div>
-<div class="board-footer"><p>横向滚动画布查看更多设备。可独立旋转、切换分离键盘和点击键帽试键。比例为屏幕示意比例。</p>
-<p>原图分界点（mm）　64 · 68 · 73 · 75 · 90 · 139 · 150 · 170 · 200 · 228。超级小屏和超级屏幕在原图中缺少完整键盘参数。</p></div>
+<div class="board-footer"><p>横向滚动画布查看更多设备。可独立旋转、切换分离键盘和点击键帽试键。校准后可使用 1:1 显示。</p>
+<p>画布按短边分为直板手机（≤90 mm）、折叠屏（>90 至 150 mm）、平板（>150 mm）。设备库的机身形态可能与画布档位不同。原图分界点（mm）　64 · 68 · 73 · 75 · 90 · 139 · 150 · 170 · 200 · 228。超级小屏和超级屏幕在原图中缺少完整键盘参数。</p></div>
+<dialog id="picker" aria-labelledby="picker-title"><form id="add-form">
+<h3 id="picker-title">从设备库添加屏幕</h3>
+<label for="device-search">搜索品牌、型号或屏幕</label><input id="device-search" type="search" autocomplete="off">
+<label for="device-choice">设备屏幕</label><select id="device-choice" size="7" required></select>
+<p class="caption" id="search-status" aria-live="polite"></p>
+<div class="dialog-actions"><button type="button" data-close="picker">取消</button><button id="confirm-device" type="submit">添加到画布</button></div>
+</form></dialog>
+<dialog id="calibration" aria-labelledby="calibration-title"><form id="calibration-form">
+<h3 id="calibration-title">手动校准屏幕</h3><p>用实体尺测量下方线段，调整到所选长度后保存。</p>
+<label for="reference">参考长度</label><select id="reference"><option value="50">50 mm</option><option value="100">100 mm</option><option value="85.6">85.6 mm（标准卡片长边）</option></select>
+<div class="ruler-space"><div id="ruler"></div></div>
+<label for="calib-range">调整标尺</label><input id="calib-range" type="range" min="0.5" max="12" step="0.005">
+<label for="calib-value">CSS px/mm</label><input id="calib-value" type="number" min="0.5" max="12" step="any" required>
+<div class="dialog-actions"><button type="button" data-close="calibration">取消</button><button type="submit">保存并应用 1:1</button></div>
+</form></dialog>
+<dialog id="height-editor" aria-labelledby="height-title"><form id="height-form">
+<h3 id="height-title">修改键盘高度</h3><p id="height-context"></p>
+<label for="edit-toolbar">工具条（mm）</label><input id="edit-toolbar" type="number" min="0" step="0.01" required>
+<label for="edit-keys">键盘区（mm）</label><input id="edit-keys" type="number" min="0" step="0.01" required>
+<label for="edit-inset">底部抬高（mm）</label><input id="edit-inset" type="number" min="0" step="0.01" required>
+<p id="edit-error" role="alert"></p>
+<div class="dialog-actions"><button id="reset-height" type="button">恢复默认</button><button type="button" data-close="height-editor">取消</button><button type="submit">应用</button></div>
+</form></dialog>
 </div>
-<template id="preview-template"><article class="case"><h3></h3><div class="device-actions"><button data-part="rotate" type="button"></button><button data-part="split" type="button" aria-pressed="false">分离</button></div><div class="device" data-part="device"><span class="sensor" aria-hidden="true"></span><div class="status" aria-hidden="true"><span>09:41</span><span>5G ▰</span></div><div class="sample"><strong>便签</strong><p data-part="sample">今天的灵感</p></div><div class="ime"><div class="toolbar" data-part="toolbar"><span>搜狗</span><span>剪贴板</span><span>设置</span></div><div class="keyarea" data-part="keys" aria-label="可点击的示意键盘"></div><div class="inset" data-part="inset"><i></i></div></div></div><div class="short-edge"></div><div class="screen-dimensions"></div><details><summary>适配参数</summary><ul class="metrics"></ul><p class="caption preview-note"></p></details></article></template>
+<template id="preview-template"><article class="case"><div class="tier-label"></div><h3></h3><div class="device-actions"><button data-part="rotate" type="button"></button><button data-part="split" type="button" aria-pressed="false">分离</button><button data-part="remove" type="button">移除</button></div><div class="device" data-part="device"><span class="sensor" aria-hidden="true"></span><div class="status" aria-hidden="true"><span>09:41</span><span>5G ▰</span></div><div class="sample"><strong>便签</strong><p data-part="sample">今天的灵感</p></div><div class="ime"><div class="toolbar" data-part="toolbar"><span>搜狗</span><span>剪贴板</span><span>设置</span></div><div class="keyarea" data-part="keys" aria-label="可点击的示意键盘"></div><div class="inset" data-part="inset"><i></i></div></div></div><div class="short-edge"></div><div class="screen-dimensions"></div><button class="height-values" data-part="edit" type="button"></button><details><summary>适配参数</summary><ul class="metrics"></ul><p class="caption preview-note"></p></details></article></template>
 </section>
 <section class="content"><h2>设备分档</h2><p>按原图的物理短边分界点（mm）排列。设备标称英寸为对角线尺寸，可用于查找机型。</p>
 <div class="table" tabindex="0" role="region" aria-label="设备分档表"><table><thead><tr><th>设备类别</th><th>短边分界点</th><th>典型形态</th></tr></thead><tbody>
@@ -85,11 +128,10 @@ main,nav{max-width:1540px}.hero{padding-block:27px 22px}.hero h1{font-size:clamp
 </ul></details></section>
 <footer><a href="https://www.figma.com/design/XEqop0D0ogQlRW8BVZyqXU/?node-id=22895-147671">来源 · 1130 适配规则</a></footer>
 </main>
+<script id="keyboard-catalog" type="application/json">[{"id":"d-aa2ffd27a9:0","name":"OPPO Find N6 · 内屏","short":138.5902912621359,"ratio":1.103202846975089},{"id":"d-aa2ffd27a9:1","name":"OPPO Find N6 · 外屏","short":67.18329466357308,"ratio":2.294736842105263},{"id":"d-45455a1916:0","name":"OPPO OPPO Pad Mini · 主屏","short":124.04651162790698,"ratio":1.5},{"id":"d-377ca46be4:0","name":"OPPO A5 活力版 · 主屏","short":69.27272727272727,"ratio":2.227777777777778},{"id":"d-ab7d53e443:0","name":"OPPO A6 Pro · 主屏","short":69.09823677581863,"ratio":2.196296296296296},{"id":"d-441eb24fa3:0","name":"OPPO A6k · 主屏","short":71.4696280367157,"ratio":2.1805555555555554},{"id":"d-cbf4dafdef:0","name":"OPPO A7 Pro · 主屏","short":69.1510755269306,"ratio":2.196296296296296},{"id":"d-5d232774e5:0","name":"OPPO A7 Pro Max · 主屏","short":71.82292721008254,"ratio":2.1792452830188678},{"id":"d-9b983b8d36:0","name":"OPPO Find X10 · 主屏","short":69.93246753246753,"ratio":2.1761006289308176},{"id":"d-5cd28e287a:0","name":"OPPO Find X10 E · 主屏","short":69.33135564586641,"ratio":2.1974522292993632},{"id":"d-bcd1eb2da6:0","name":"OPPO Find X10 Pro Max · 主屏","short":71.79733333333333,"ratio":2.1792452830188678},{"id":"d-5db7d4476e:0","name":"OPPO Find X8 Pro · 主屏","short":71.34577777777777,"ratio":2.199367088607595},{"id":"d-e2319ac273:0","name":"OPPO Find X8 Ultra · 主屏","short":71.71764705882353,"ratio":2.2},{"id":"d-4e7bc8b084:0","name":"OPPO Find X8s+ · 主屏","short":69.35304347826086,"ratio":2.1974522292993632},{"id":"d-a7ffd482d0:0","name":"OPPO Find X9 · 主屏","short":69.35304347826086,"ratio":2.1974522292993632},{"id":"d-7d66622c78:0","name":"OPPO Find X9 Pro · 主屏","short":71.79733333333333,"ratio":2.1792452830188678},{"id":"d-5227f335c6:0","name":"OPPO Find X9 Pro 卫星通信版 · 主屏","short":71.79733333333333,"ratio":2.1792452830188678},{"id":"d-b3e9d6512d:0","name":"OPPO Find X9 Ultra · 主屏","short":71.71764705882353,"ratio":2.2},{"id":"d-4e63159db6:0","name":"OPPO Find X9s Pro · 主屏","short":67.14434782608696,"ratio":2.1710526315789473},{"id":"d-82452d1a0d:0","name":"OPPO K12s · 主屏","short":69.6243654822335,"ratio":2.2222222222222223},{"id":"d-c005db3f55:0","name":"OPPO K13 Turbo · 主屏","short":71.77041942604856,"ratio":2.1875},{"id":"d-3c17c4a4d7:0","name":"OPPO K13 Turbo Pro · 主屏","short":71.77041942604856,"ratio":2.1875},{"id":"d-72b9e9a46e:0","name":"OPPO K15 Pro · 主屏","short":69.35304347826086,"ratio":2.1974522292993632},{"id":"d-d2ee437644:0","name":"OPPO K15 Pro+ · 主屏","short":71.79733333333333,"ratio":2.1792452830188678},{"id":"d-9789ced36c:0","name":"OPPO OPPO Pad 5 Pro · 主屏","short":193.52380952380952,"ratio":1.4133333333333333},{"id":"d-60c7082fcd:0","name":"OPPO OPPO Pad Air5 · 主屏","short":177.08450704225353,"ratio":1.4141414141414141},{"id":"d-8a741f0c3a:0","name":"OPPO Reno14 · 主屏","short":69.35304347826086,"ratio":2.1974522292993632},{"id":"d-fd1877e62a:0","name":"OPPO Reno15 · 主屏","short":67.14434782608696,"ratio":2.1710526315789473},{"id":"d-57993faf6b:0","name":"OPPO Reno15 Pro · 主屏","short":71.79733333333333,"ratio":2.1792452830188678},{"id":"d-f5d57a475f:0","name":"OPPO Reno16 · 主屏","short":67.14434782608696,"ratio":2.1710526315789473},{"id":"d-7fcaa7037d:0","name":"OPPO Reno16 Pro · 主屏","short":71.79733333333333,"ratio":2.1792452830188678},{"id":"d-739266bea8:0","name":"小米 Xiaomi 17 Max · 主屏","short":73.25826027369803,"ratio":2.1733333333333333},{"id":"d-b2683656f7:0","name":"小米 Xiaomi 17T · 主屏","short":69.96247739869725,"ratio":2.173501577287066},{"id":"d-726f08f584:0","name":"小米 Xiaomi 17T Pro · 主屏","short":72.72787459736703,"ratio":2.165625},{"id":"d-f71093f1af:0","name":"小米 Xiaomi 18 Fold · 内屏","short":111.17611366618401,"ratio":1.4138755980861244},{"id":"d-f71093f1af:1","name":"小米 Xiaomi 18 Fold · 外屏","short":77.01383627879733,"ratio":1.4657534246575343},{"id":"d-d8f0ec6e5d:0","name":"小米 Xiaomi 18 Pro · 主屏","short":67.90671088280386,"ratio":2.175},{"id":"d-d8f0ec6e5d:1","name":"小米 Xiaomi 18 Pro · 背屏","short":37.51679227654697,"ratio":1.5302013422818792},{"id":"d-7207fc90cf:0","name":"小米 Xiaomi 18 Pro Max · 主屏","short":73.29020542579751,"ratio":2.172185430463576},{"id":"d-7207fc90cf:1","name":"小米 Xiaomi 18 Pro Max · 背屏","short":38.38916236221533,"ratio":1.6375838926174497},{"id":"d-00ad43c8bd:0","name":"小米 Xiaomi Pad 9 · 主屏","short":157.2591304347826,"ratio":1.4981273408239701},{"id":"d-1f3f9814a2:0","name":"小米 Xiaomi Pad 9 Pro · 主屏","short":176.15064935064933,"ratio":1.4981273408239701},{"id":"d-7bdce7913c:0","name":"小米 Xiaomi Pad 9 Pro Max · 主屏","short":187.36623376623376,"ratio":1.5},{"id":"d-63d460458f:0","name":"小米 Xiaomi Pad 7 Ultra · 主屏","short":197.28872727272724,"ratio":1.4981273408239701},{"id":"d-87a7cc732f:0","name":"小米 Xiaomi Pad 7S Pro · 主屏","short":176.15064935064933,"ratio":1.4981273408239701},{"id":"d-1c8c0dd2c7:0","name":"小米 Xiaomi Pad 8 · 主屏","short":157.2591304347826,"ratio":1.4981273408239701},{"id":"d-f63896f8cc:0","name":"小米 Xiaomi Pad 8 Pro · 主屏","short":157.2591304347826,"ratio":1.4981273408239701},{"id":"d-e491577940:0","name":"小米 Xiaomi Pad 7 · 主屏","short":157.2591304347826,"ratio":1.4981273408239701},{"id":"d-04c4d9e8f0:0","name":"小米 Xiaomi Pad 7 Pro · 主屏","short":157.2591304347826,"ratio":1.4981273408239701},{"id":"d-edbcae7752:0","name":"REDMI REDMI 17 5G · 主屏","short":71.92051334864513,"ratio":2.2222222222222223},{"id":"d-0b414896ca:0","name":"REDMI REDMI K Pad 2 · 主屏","short":118.49131513647643,"ratio":1.6},{"id":"d-96cf81f70c:0","name":"REDMI REDMI K100 Pro · 主屏","short":70.02153178598996,"ratio":2.171280276816609},{"id":"d-45647e86de:0","name":"REDMI REDMI K100 Pro Max · 主屏","short":73.25826027369803,"ratio":2.1733333333333333},{"id":"d-a44ca69021:0","name":"REDMI REDMI Note 17 · 主屏","short":73.06409233152007,"ratio":2.2185185185185183},{"id":"d-400de1e175:0","name":"REDMI REDMI Note 17 Pro · 主屏","short":72.72787459736703,"ratio":2.165625},{"id":"d-fbbee69565:0","name":"REDMI REDMI Note 17 Pro 焕新版 · 主屏","short":72.72787459736703,"ratio":2.165625},{"id":"d-093dedfc3e:0","name":"REDMI REDMI Pad 2 SE · 主屏","short":130.048,"ratio":1.6},{"id":"d-d4d9a44f9e:0","name":"REDMI REDMI K Pad · 主屏","short":118.49131513647643,"ratio":1.6},{"id":"d-78f00c99c2:0","name":"REDMI REDMI Pad 2 · 主屏","short":148.32116788321167,"ratio":1.6},{"id":"d-c4aa60d13e:0","name":"REDMI REDMI Pad 2 Pro · 主屏","short":163.2128514056225,"ratio":1.6},{"id":"d-f73051b701:0","name":"三星 Galaxy A57 5G · 主屏","short":71.31532064044009,"ratio":2.1666666666666665},{"id":"d-675d55bfec:0","name":"三星 Galaxy S26 · 主屏","short":67.05768955742873,"ratio":2.1666666666666665},{"id":"d-91e5152b4a:0","name":"三星 Galaxy S26 Ultra · 主屏","short":73.44413618194578,"ratio":2.1666666666666665},{"id":"d-484af86462:0","name":"三星 Galaxy S26+ · 主屏","short":71.3153206404401,"ratio":2.1666666666666665},{"id":"d-6708549a84:0","name":"三星 Galaxy Tab S12 Ultra · 主屏","short":196.39194206658908,"ratio":1.6017316017316017},{"id":"d-0580166edf:0","name":"三星 Galaxy Tab S12+ · 主屏","short":169.7601931299065,"ratio":1.5981735159817352},{"id":"d-56eeb7e04c:0","name":"三星 Galaxy Z Flip8 · 内屏","short":69.03829626898494,"ratio":2.3333333333333335},{"id":"d-56eeb7e04c:1","name":"三星 Galaxy Z Flip8 · 外屏","short":69.86119471483124,"ratio":1.1054852320675106},{"id":"d-3f02de8063:0","name":"三星 Galaxy Z Fold8 · 内屏","short":116.30678556086646,"ratio":1.3246753246753247},{"id":"d-3f02de8063:1","name":"三星 Galaxy Z Fold8 · 外屏","short":74.70689559286883,"ratio":1.580128205128205},{"id":"d-d4d4e03558:0","name":"三星 Galaxy Z Fold8 Ultra · 内屏","short":136.01355656487067,"ratio":1.1099290780141844},{"id":"d-d4d4e03558:1","name":"三星 Galaxy Z Fold8 Ultra · 外屏","short":65.03607619542059,"ratio":2.3333333333333335},{"id":"d-cc5065cb55:0","name":"三星 Galaxy S25 · 主屏","short":65.99328178667591,"ratio":2.1666666666666665},{"id":"d-9967aa0509:0","name":"三星 Galaxy S25 Edge · 主屏","short":71.3153206404401,"ratio":2.1666666666666665},{"id":"d-8061a6d2fe:0","name":"三星 Galaxy S25 Ultra · 主屏","short":73.44413618194578,"ratio":2.1666666666666665},{"id":"d-221f6aa38b:0","name":"三星 Galaxy S25+ · 主屏","short":71.3153206404401,"ratio":2.1666666666666665},{"id":"d-c007eda8f5:0","name":"三星 Galaxy Tab A11+ · 主屏","short":148.0817038368885,"ratio":1.6},{"id":"d-f2b895ff89:0","name":"三星 Galaxy Tab S10 FE · 主屏","short":146.7355065292804,"ratio":1.6},{"id":"d-0f228f297e:0","name":"三星 Galaxy Tab S10 FE+ · 主屏","short":176.3518472966581,"ratio":1.6},{"id":"d-2558f3f4a9:0","name":"三星 Galaxy Tab S11 · 主屏","short":148.0817038368885,"ratio":1.6},{"id":"d-5364185cbc:0","name":"三星 Galaxy Tab S11 Ultra · 主屏","short":196.39194206658908,"ratio":1.6017316017316017},{"id":"d-1bbfda79ae:0","name":"三星 Galaxy Z Flip7 · 内屏","short":69.03829626898494,"ratio":2.3333333333333335},{"id":"d-1bbfda79ae:1","name":"三星 Galaxy Z Flip7 · 外屏","short":69.86119471483124,"ratio":1.1054852320675106},{"id":"d-b305e2c4cb:0","name":"三星 Galaxy Z Flip7 FE · 内屏","short":64.43573768471539,"ratio":2.4444444444444446},{"id":"d-b305e2c4cb:1","name":"三星 Galaxy Z Flip7 FE · 外屏","short":59.89010690609485,"ratio":1.038888888888889},{"id":"d-07c411d394:0","name":"三星 Galaxy Z Fold7 · 内屏","short":136.02525731320742,"ratio":1.1097560975609757},{"id":"d-07c411d394:1","name":"三星 Galaxy Z Fold7 · 外屏","short":65.03607619542059,"ratio":2.3333333333333335},{"id":"d-bd08ff79f6:0","name":"三星 Galaxy Z TriFold · 完全展开内屏","short":150.20637056138943,"ratio":1.3636363636363635},{"id":"d-bd08ff79f6:1","name":"三星 Galaxy Z TriFold · 外屏","short":65.03607619542059,"ratio":2.3333333333333335},{"id":"d-373bb3a17e:0","name":"三星 W26 · 内屏","short":136.02525731320742,"ratio":1.1097560975609757},{"id":"d-373bb3a17e:1","name":"三星 W26 · 外屏","short":65.03607619542059,"ratio":2.3333333333333335},{"id":"d-4bec4b2eff:0","name":"三星 W25 · 内屏","short":136.02525731320742,"ratio":1.1097560975609757},{"id":"d-4bec4b2eff:1","name":"三星 W25 · 外屏","short":65.03607619542059,"ratio":2.3333333333333335},{"id":"d-aef2840027:0","name":"三星 W25 Flip · 内屏","short":64.43573768471539,"ratio":2.4444444444444446},{"id":"d-aef2840027:1","name":"三星 W25 Flip · 外屏","short":59.89010690609485,"ratio":1.038888888888889},{"id":"d-04e355474f:0","name":"苹果 iPad Air 11英寸 (M4) · 主屏","short":157.78787878787878,"ratio":1.4390243902439024},{"id":"d-303c19af1b:0","name":"苹果 iPad Air 13英寸 (M4) · 主屏","short":197.04242424242423,"ratio":1.333984375},{"id":"d-ef7f3d50d0:0","name":"苹果 iPhone 17e · 主屏","short":64.60434782608695,"ratio":2.164102564102564},{"id":"d-7955300647:0","name":"苹果 iPhone 18 Pro · 主屏","short":66.59217391304347,"ratio":2.174129353233831},{"id":"d-1286567ff7:0","name":"苹果 iPhone 18 Pro Max · 主屏","short":72.88695652173914,"ratio":2.172727272727273},{"id":"d-3ce56967a8:0","name":"苹果 iPhone Duo · 内屏","short":110.93302325581395,"ratio":1.4217252396166133},{"id":"d-3ce56967a8:1","name":"苹果 iPhone Duo · 外屏","short":77.19391304347826,"ratio":1.4549356223175967},{"id":"d-5e607bdba3:0","name":"苹果 iPad (A16) · 主屏","short":157.78787878787878,"ratio":1.4390243902439024},{"id":"d-ae9fccf341:0","name":"苹果 iPad Pro 11英寸 (M5) · 主屏","short":160.48181818181817,"ratio":1.4508393285371703},{"id":"d-8065fac872:0","name":"苹果 iPad Pro 13英寸 (M5) · 主屏","short":198.58181818181816,"ratio":1.3333333333333333},{"id":"d-c25cd0f5c0:0","name":"苹果 iPhone 17 · 主屏","short":66.59217391304347,"ratio":2.174129353233831},{"id":"d-a0e8f71c9c:0","name":"苹果 iPhone Air · 主屏","short":69.57391304347826,"ratio":2.1714285714285713},{"id":"d-a49ac78ffd:0","name":"苹果 iPad mini (A17 Pro) · 主屏","short":115.93619631901839,"ratio":1.5228494623655915},{"id":"d-29554ee74f:0","name":"苹果 iPhone 16 · 主屏","short":65.10130434782609,"ratio":2.16793893129771},{"id":"d-f1e2d923ab:0","name":"vivo vivo Pad6 Pro · 主屏","short":183.54475857933207,"ratio":1.5286624203821657},{"id":"d-7b7d095e4b:0","name":"vivo vivo S60 · 主屏","short":69.72311088905197,"ratio":2.1825396825396823},{"id":"d-2f962be7d8:0","name":"vivo vivo X Fold6 · 内屏","short":138.19094202022018,"ratio":1.0830449826989619},{"id":"d-2f962be7d8:1","name":"vivo vivo X Fold6 · 外屏","short":66.97901504163046,"ratio":2.257142857142857},{"id":"d-71d65b848d:0","name":"vivo vivo X300 Ultra · 主屏","short":71.6822564354055,"ratio":2.2},{"id":"d-788215c503:0","name":"vivo vivo X300s · 主屏","short":70.66972181214695,"ratio":2.2222222222222223},{"id":"d-52d807417f:0","name":"vivo vivo X500 · 主屏","short":69.72311088905197,"ratio":2.1825396825396823},{"id":"d-a49d13a4d6:0","name":"vivo vivo X500 Pro · 主屏","short":67.16349471270055,"ratio":2.1875},{"id":"d-1b3d9a7de1:0","name":"vivo vivo X500 Pro Max · 主屏","short":71.997574278963,"ratio":2.2},{"id":"d-02ccfd0d08:0","name":"vivo vivo Y500i · 主屏","short":71.4696280367157,"ratio":2.1805555555555554},{"id":"d-adeb8f4d7b:0","name":"vivo vivo Pad5 · 主屏","short":176.72975054755432,"ratio":1.4227642276422765},{"id":"d-72c3690ac3:0","name":"vivo vivo Pad5 Pro · 主屏","short":183.16200479357065,"ratio":1.5},{"id":"d-8290cc0bf3:0","name":"vivo vivo S50 · 主屏","short":69.72311088905197,"ratio":2.1825396825396823},{"id":"d-cddd745edf:0","name":"vivo vivo S50 Pro mini · 主屏","short":67.05221333197784,"ratio":2.1710526315789473},{"id":"d-c70b50f288:0","name":"vivo vivo X Fold5 · 内屏","short":135.3521607511955,"ratio":1.1272727272727272},{"id":"d-c70b50f288:1","name":"vivo vivo X Fold5 · 外屏","short":65.0681195809682,"ratio":2.3447098976109215},{"id":"d-5aae1023ff:0","name":"vivo vivo X300 · 主屏","short":67.05221333197784,"ratio":2.1710526315789473},{"id":"d-3925ed2c92:0","name":"vivo vivo Y300 Pro+ · 主屏","short":70.76158528880538,"ratio":2.214814814814815},{"id":"d-3a96b8f0f4:0","name":"vivo vivo Y300 · 主屏","short":70.76158528880538,"ratio":2.214814814814815},{"id":"d-74f6a7a08f:0","name":"iQOO iQOO 15 Ultra · 主屏","short":71.997574278963,"ratio":2.2},{"id":"d-1fa6f63ece:0","name":"iQOO iQOO 16 · 主屏","short":71.997574278963,"ratio":2.2},{"id":"d-685d926cf7:0","name":"iQOO iQOO Pad Ultra · 主屏","short":118.46536306951079,"ratio":1.6},{"id":"d-ff3203c421:0","name":"iQOO iQOO Z11 · 主屏","short":71.19088495235452,"ratio":2.2222222222222223},{"id":"d-6f3964b86d:0","name":"iQOO iQOO Z11i · 主屏","short":70.25279129998088,"ratio":2.2222222222222223},{"id":"d-fe492447b7:0","name":"iQOO iQOO Z11x · 主屏","short":71.85269429704555,"ratio":2.1703703703703705},{"id":"d-d7592de5cf:0","name":"iQOO iQOO 15 · 主屏","short":71.997574278963,"ratio":2.2},{"id":"d-4c1600cb3f:0","name":"iQOO iQOO Neo11 · 主屏","short":71.6822564354055,"ratio":2.2},{"id":"d-b4e3bfa9cd:0","name":"iQOO iQOO Pad5 · 主屏","short":176.72975054755432,"ratio":1.4227642276422765},{"id":"d-e77b8a8fb9:0","name":"一加 一加 16 · 主屏","short":71.79733333333333,"ratio":2.1792452830188678},{"id":"d-2c59b3f3b3:0","name":"一加 一加 Ace 5 · 主屏","short":71.34577777777777,"ratio":2.199367088607595},{"id":"d-18a2327fe5:0","name":"一加 一加 Ace 5 Pro · 主屏","short":71.34577777777777,"ratio":2.199367088607595},{"id":"d-c526a051bc:0","name":"一加 一加平板 2 Pro · 主屏","short":193.52380952380952,"ratio":1.4133333333333333},{"id":"d-d687a97ee8:0","name":"realme 真我 真我15 · 主屏","short":70.76158528880538,"ratio":2.214814814814815},{"id":"d-8d563291b8:0","name":"realme 真我 真我15 Pro · 主屏","short":71.81002579345345,"ratio":2.1875},{"id":"d-b2828565eb:0","name":"realme 真我 真我15T · 主屏","short":69.1510755269306,"ratio":2.196296296296296},{"id":"d-dd80c640b3:0","name":"realme 真我 真我GT7 · 主屏","short":71.81002579345345,"ratio":2.1875},{"id":"d-a7c14e73ff:0","name":"realme 真我 真我GT8 · 主屏","short":72.0,"ratio":2.1777777777777776},{"id":"d-32ef9dbb78:0","name":"realme 真我 真我GT8 Pro · 主屏","short":71.9688924765268,"ratio":2.1777777777777776},{"id":"d-f0df78b92b:0","name":"realme 真我 真我Neo7 Turbo · 主屏","short":71.81002579345345,"ratio":2.1875},{"id":"d-71b4768a6d:0","name":"realme 真我 真我Neo8 · 主屏","short":71.79733333333333,"ratio":2.1792452830188678},{"id":"d-3afd79c973:0","name":"realme 真我 真我V70 · 主屏","short":69.37889374023305,"ratio":2.227777777777778},{"id":"d-28b782277a:0","name":"realme 真我 真我V70s · 主屏","short":69.37889374023305,"ratio":2.227777777777778},{"id":"d-9ae9d07675:0","name":"联想 拯救者 Y700 五代 · 主屏","short":118.64454839736949,"ratio":1.596638655462185},{"id":"d-8aa075ebd0:0","name":"联想 拯救者 Y700 无极 · 主屏","short":113.08057383907848,"ratio":1.6},{"id":"d-aee217f559:0","name":"联想 拯救者 Y900 11 · 主屏","short":156.3921733237411,"ratio":1.5},{"id":"d-65c0b7c58f:0","name":"联想 拯救者 Y900 13 · 主屏","short":183.16200479357067,"ratio":1.5},{"id":"d-de79249e55:0","name":"摩托罗拉 moto X70 Air Pro · 主屏","short":71.27882691699992,"ratio":2.199367088607595},{"id":"d-0944c65d95:0","name":"摩托罗拉 moto razr 70 Ultra · 内屏","short":66.9362289978536,"ratio":2.4444444444444446},{"id":"d-0944c65d95:1","name":"摩托罗拉 moto razr 70 Ultra · 外屏","short":65.75865150869217,"ratio":1.1777777777777778},{"id":"d-fa58733de3:0","name":"摩托罗拉 moto X70 Air · 主屏","short":69.81682428567707,"ratio":2.222950819672131},{"id":"d-c32825208e:0","name":"摩托罗拉 moto g100 · 主屏","short":70.04432604389785,"ratio":2.2222222222222223},{"id":"d-43920b61ec:0","name":"摩托罗拉 moto g100s · 主屏","short":69.81682428567707,"ratio":2.222950819672131},{"id":"d-226586c43f:0","name":"努比亚 努比亚 NaviX Ultra · 主屏","short":70.66972181214695,"ratio":2.2222222222222223},{"id":"d-6305b21551:0","name":"努比亚 努比亚Z80 Ultra · 主屏","short":71.71308767614916,"ratio":2.210526315789474},{"id":"d-972987d7a9:0","name":"华硕 ROG ROG 游戏手机 9 · 主屏","short":70.66972181214695,"ratio":2.2222222222222223},{"id":"d-72997a42d5:0","name":"华硕 ROG ROG 游戏手机 9 Pro · 主屏","short":70.66972181214695,"ratio":2.2222222222222223},{"id":"d-3d1c9e1798:0","name":"酷比魔方 iPlay 60 Pro 典藏版 · 主屏","short":148.0817038368885,"ratio":1.6},{"id":"d-90437dc937:0","name":"酷比魔方 iPlay 70E · 主屏","short":148.0817038368885,"ratio":1.6},{"id":"d-8e6fac174a:0","name":"酷比魔方 掌玩mini 2 4G · 主屏","short":113.0805738390785,"ratio":1.6},{"id":"d-e6704351e6:0","name":"酷比魔方 掌玩mini 3 Ultra · 主屏","short":118.48396501457727,"ratio":1.6},{"id":"d-3f85eecb05:0","name":"酷比魔方 掌玩mini 4 Pro · 主屏","short":118.4653630695108,"ratio":1.6},{"id":"d-baf94b0e2b:0","name":"酷比魔方 掌玩mini 4 Ultra · 主屏","short":118.48396501457727,"ratio":1.6},{"id":"d-2c5096f5cb:0","name":"酷比魔方 酷玩Pad Pro · 主屏","short":162.88987422057733,"ratio":1.6},{"id":"d-1b5c33e3ef:0","name":"驰为 Hi10 Max（Ultra 5 125U） · 主屏","short":182.59842939420585,"ratio":1.5},{"id":"d-b5a500c67a:0","name":"华为 Pura X Max · 内屏","short":112.95260398509335,"ratio":1.4135667396061269},{"id":"d-b5a500c67a:1","name":"华为 Pura X Max · 外屏","short":77.4344756075691,"ratio":1.4620253164556962},{"id":"d-e71be5b0c2:0","name":"华为 Pura X Max 典藏版 · 内屏","short":112.95260398509335,"ratio":1.4135667396061269},{"id":"d-e71be5b0c2:1","name":"华为 Pura X Max 典藏版 · 外屏","short":77.4344756075691,"ratio":1.4620253164556962},{"id":"d-0ab57b100d:0","name":"华为 Mate X7 · 内屏","short":137.1497971588018,"ratio":1.0932126696832578},{"id":"d-0ab57b100d:1","name":"华为 Mate X7 · 外屏","short":66.62959523593719,"ratio":2.262962962962963},{"id":"d-82d95eea66:0","name":"华为 Mate X7 典藏版 · 内屏","short":137.1497971588018,"ratio":1.0932126696832578},{"id":"d-82d95eea66:1","name":"华为 Mate X7 典藏版 · 外屏","short":66.62959523593719,"ratio":2.262962962962963},{"id":"d-53dd8de5ff:0","name":"华为 Mate XTs 非凡大师 · 单屏","short":66.90753759765157,"ratio":2.2142857142857144},{"id":"d-53dd8de5ff:1","name":"华为 Mate XTs 非凡大师 · 双屏","short":135.66287881378386,"ratio":1.08984375},{"id":"d-53dd8de5ff:2","name":"华为 Mate XTs 非凡大师 · 三屏","short":148.71568601771477,"ratio":1.4265232974910393},{"id":"d-5fac9f0fc1:0","name":"华为 Pocket 2 优享版 · 内屏","short":68.70095238095237,"ratio":2.367957746478873},{"id":"d-7ca241b957:0","name":"华为 Pura X · 内屏","short":84.57992360825496,"ratio":1.606060606060606},{"id":"d-7ca241b957:1","name":"华为 Pura X · 外屏","short":62.861792847484075,"ratio":1.0},{"id":"d-d05759017e:0","name":"华为 Pura X 典藏版 · 内屏","short":84.57992360825496,"ratio":1.606060606060606},{"id":"d-d05759017e:1","name":"华为 Pura X 典藏版 · 外屏","short":62.861792847484075,"ratio":1.0},{"id":"d-e515b4ee4c:0","name":"华为 nova Flip S · 内屏","short":68.57782000988237,"ratio":2.367957746478873},{"id":"d-e515b4ee4c:1","name":"华为 nova Flip S · 外屏","short":38.435496198175976,"ratio":1.0},{"id":"d-52420a7c06:0","name":"华为 Mate X6 · 内屏","short":136.21591631516375,"ratio":1.0892857142857142},{"id":"d-52420a7c06:1","name":"华为 Mate X6 · 外屏","short":66.30971936842367,"ratio":2.259259259259259},{"id":"d-29f98551db:0","name":"华为 Mate X6 典藏版 · 内屏","short":136.21591631516375,"ratio":1.0892857142857142},{"id":"d-29f98551db:1","name":"华为 Mate X6 典藏版 · 外屏","short":66.30971936842367,"ratio":2.259259259259259},{"id":"d-f3923d017d:0","name":"华为 Mate XT 非凡大师 · 单屏","short":66.90753759765157,"ratio":2.2142857142857144},{"id":"d-f3923d017d:1","name":"华为 Mate XT 非凡大师 · 双屏","short":135.66287881378386,"ratio":1.08984375},{"id":"d-f3923d017d:2","name":"华为 Mate XT 非凡大师 · 三屏","short":148.71568601771477,"ratio":1.4265232974910393},{"id":"d-2b1e7884c7:0","name":"华为 Pocket 2 · 内屏","short":68.70095238095237,"ratio":2.367957746478873},{"id":"d-ec31d8f037:0","name":"华为 Pocket 2 艺术定制版 · 内屏","short":68.70095238095237,"ratio":2.367957746478873},{"id":"d-b0b14169eb:0","name":"华为 nova Flip · 内屏","short":68.57782000988237,"ratio":2.367957746478873},{"id":"d-b0b14169eb:1","name":"华为 nova Flip · 外屏","short":38.435496198175976,"ratio":1.0},{"id":"d-2f2b64455a:0","name":"华为 Mate X3 · 内屏","short":132.60469483568076,"ratio":1.1223021582733812},{"id":"d-2f2b64455a:1","name":"华为 Mate X3 · 外屏","short":64.3943661971831,"ratio":2.3185185185185184},{"id":"d-752a8daf17:0","name":"华为 Mate X3 典藏版 · 内屏","short":132.64510542263065,"ratio":1.1223021582733812},{"id":"d-752a8daf17:1","name":"华为 Mate X3 典藏版 · 外屏","short":64.38068716233649,"ratio":2.3185185185185184},{"id":"d-c3e0749b34:0","name":"华为 Mate X5 · 内屏","short":132.64510542263065,"ratio":1.1223021582733812},{"id":"d-c3e0749b34:1","name":"华为 Mate X5 · 外屏","short":64.38068716233649,"ratio":2.3185185185185184},{"id":"d-34f15834c1:0","name":"华为 Mate X5 典藏版 · 内屏","short":132.64510542263065,"ratio":1.1223021582733812},{"id":"d-34f15834c1:1","name":"华为 Mate X5 典藏版 · 外屏","short":64.38068716233649,"ratio":2.3185185185185184},{"id":"d-b1efb6d722:0","name":"华为 Mate Xs 2 · 内屏","short":131.79245283018867,"ratio":1.1272727272727272},{"id":"d-b1efb6d722:1","name":"华为 Mate Xs 2 · 外屏","short":70.44905660377358,"ratio":2.108843537414966},{"id":"d-bbca1ed737:0","name":"华为 Mate Xs 2 典藏版 · 内屏","short":131.79245283018867,"ratio":1.1272727272727272},{"id":"d-bbca1ed737:1","name":"华为 Mate Xs 2 典藏版 · 外屏","short":70.44905660377358,"ratio":2.108843537414966},{"id":"d-e4f8568ae0:0","name":"华为 Pocket S · 内屏","short":68.66143820429866,"ratio":2.3484848484848486},{"id":"d-4d9629ba62:0","name":"华为 Mate X2 · 内屏","short":135.30266343825667,"ratio":1.1272727272727272},{"id":"d-4d9629ba62:1","name":"华为 Mate X2 · 外屏","short":64.6140350877193,"ratio":2.3275862068965516},{"id":"d-daea85b69f:0","name":"华为 Mate X2 4G · 内屏","short":134.8464864270939,"ratio":1.1272727272727272},{"id":"d-daea85b69f:1","name":"华为 Mate X2 4G · 外屏","short":64.67034259487967,"ratio":2.3275862068965516},{"id":"d-127d9c9f2a:0","name":"华为 Mate X2 典藏版 · 内屏","short":134.8464864270939,"ratio":1.1272727272727272},{"id":"d-127d9c9f2a:1","name":"华为 Mate X2 典藏版 · 外屏","short":64.67034259487967,"ratio":2.3275862068965516},{"id":"d-b6d788b1f9:0","name":"华为 P50 Pocket · 内屏","short":68.66143820429866,"ratio":2.3484848484848486},{"id":"d-ccaf4d8fcc:0","name":"华为 P50 Pocket 艺术定制版 · 内屏","short":68.66143820429866,"ratio":2.3484848484848486},{"id":"d-9e1bee0367:0","name":"华为 Mate Xs · 内屏","short":134.8464864270939,"ratio":1.1272727272727272},{"id":"d-9e1bee0367:1","name":"华为 Mate Xs · 外屏","short":70.42203103318066,"ratio":2.1602787456445993},{"id":"d-9e1bee0367:2","name":"华为 Mate Xs · 背面显示区","short":54.846618829349765,"ratio":2.780269058295964},{"id":"d-78a00c77ec:0","name":"华为 Mate X · 内屏","short":134.8464864270939,"ratio":1.1272727272727272},{"id":"d-78a00c77ec:1","name":"华为 Mate X · 外屏","short":70.42203103318066,"ratio":2.1602787456445993},{"id":"d-78a00c77ec:2","name":"华为 Mate X · 背面显示区","short":54.846618829349765,"ratio":2.780269058295964},{"id":"d-64c7746d80:0","name":"华为 Mate 80 · 主屏","short":70.61384000366792,"ratio":2.2125},{"id":"d-47f28631e4:0","name":"华为 Mate 80 pro · 主屏","short":70.61384000366792,"ratio":2.2125},{"id":"d-526c4e9e6a:0","name":"华为 Mate 80 pro max · 主屏","short":73.69896518909671,"ratio":2.1575757575757577},{"id":"d-c7e88863ad:0","name":"华为 Mate 80 rs ultimate design · 主屏","short":73.69896518909671,"ratio":2.1575757575757577},{"id":"d-30a5c08e60:0","name":"华为 MatePad 11.5 2026 · 主屏","short":158.75,"ratio":1.535},{"id":"d-64b4655dbd:0","name":"华为 MatePad 11.5 S 2025 · 主屏","short":160.60481099656357,"ratio":1.5217391304347827},{"id":"d-95c28efb1e:0","name":"华为 MatePad Air 12英寸 · 主屏","short":169.9490909090909,"ratio":1.5217391304347827},{"id":"d-619b84af8d:0","name":"华为 MatePad Air 2025 · 主屏","short":166.9142857142857,"ratio":1.5217391304347827},{"id":"d-8e678b30e1:0","name":"华为 MatePad Mini · 主屏","short":118.48396501457727,"ratio":1.6},{"id":"d-07b92cff50:0","name":"华为 MatePad Pro 12英寸 · 主屏","short":164.17483443708608,"ratio":1.555327868852459},{"id":"d-2c6c59e148:0","name":"华为 MatePad SE 11英寸 · 主屏","short":147.2463768115942,"ratio":1.6},{"id":"d-cf6b3dc210:0","name":"华为 Pura 80 · 主屏","short":69.35304347826086,"ratio":2.1974522292993632},{"id":"d-27b2f15789:0","name":"华为 Pura 80 pro · 主屏","short":70.45739130434782,"ratio":2.231974921630094},{"id":"d-680ba87772:0","name":"华为 Pura 80 pro plus · 主屏","short":70.45739130434782,"ratio":2.231974921630094},{"id":"d-855cc1a450:0","name":"华为 Pura 80 ultra · 主屏","short":70.45739130434782,"ratio":2.231974921630094},{"id":"d-6cf8209d33:0","name":"华为 Pura 90 · 主屏","short":72.88695652173914,"ratio":2.1636363636363636},{"id":"d-c86777cef2:0","name":"华为 Pura 90 pro · 主屏","short":69.35304347826086,"ratio":2.1974522292993632},{"id":"d-9aa6ba9a6a:0","name":"华为 Pura 90 pro max · 主屏","short":72.22434782608696,"ratio":2.2018348623853212},{"id":"d-6d702a96f1:0","name":"华为 nova 14 · 主屏","short":69.76092779296758,"ratio":2.225092250922509},{"id":"d-c0f178fd64:0","name":"华为 nova 14 pro · 主屏","short":69.47814566276287,"ratio":2.2679738562091503},{"id":"d-371572bb8a:0","name":"华为 nova 14 ultra · 主屏","short":70.29241138063054,"ratio":2.248427672955975},{"id":"d-860f461ecf:0","name":"华为 nova 15 · 主屏","short":69.76092779296758,"ratio":2.225092250922509},{"id":"d-5e4bd15bfd:0","name":"华为 nova 15 pro · 主屏","short":72.88952232137575,"ratio":2.1636363636363636},{"id":"d-de06011153:0","name":"华为 nova 15 ultra · 主屏","short":72.88952232137575,"ratio":2.1636363636363636},{"id":"d-ae5ba07a06:0","name":"荣耀 Magic V6 · 内屏","short":136.9965342693009,"ratio":1.0828729281767955},{"id":"d-ae5ba07a06:1","name":"荣耀 Magic V6 · 外屏","short":67.49163009805683,"ratio":2.240740740740741},{"id":"d-eae2c23074:0","name":"荣耀 Magic V Flip2 · 内屏","short":68.37178536363359,"ratio":2.3279220779220777},{"id":"d-eae2c23074:1","name":"荣耀 Magic V Flip2 · 外屏","short":68.38094935324509,"ratio":1.098901098901099},{"id":"d-de291c946a:0","name":"荣耀 Magic V Flip2 高定款 · 内屏","short":68.37178536363359,"ratio":2.3279220779220777},{"id":"d-de291c946a:1","name":"荣耀 Magic V Flip2 高定款 · 外屏","short":68.38094935324509,"ratio":1.098901098901099},{"id":"d-4cd38b2dc8:0","name":"荣耀 Magic V5 · 内屏","short":136.9965342693009,"ratio":1.0828729281767955},{"id":"d-4cd38b2dc8:1","name":"荣耀 Magic V5 · 外屏","short":66.54096083357665,"ratio":2.241509433962264},{"id":"d-fb54796e9c:0","name":"荣耀 Magic V Flip · 内屏","short":68.03774125059385,"ratio":2.3333333333333335},{"id":"d-fb54796e9c:1","name":"荣耀 Magic V Flip · 外屏","short":68.38094935324509,"ratio":1.098901098901099},{"id":"d-e7e3a1db9e:0","name":"荣耀 Magic V Flip 高定款 · 内屏","short":68.03774125059385,"ratio":2.3333333333333335},{"id":"d-e7e3a1db9e:1","name":"荣耀 Magic V Flip 高定款 · 外屏","short":68.38094935324509,"ratio":1.098901098901099},{"id":"d-3532b5340d:0","name":"荣耀 Magic V2 RSR 保时捷设计 · 内屏","short":136.18568640907586,"ratio":1.0871985157699444},{"id":"d-3532b5340d:1","name":"荣耀 Magic V2 RSR 保时捷设计 · 外屏","short":66.54096083357665,"ratio":2.241509433962264},{"id":"d-e562f574a8:0","name":"荣耀 Magic V3 · 内屏","short":136.18568640907586,"ratio":1.0871985157699444},{"id":"d-e562f574a8:1","name":"荣耀 Magic V3 · 外屏","short":66.54096083357665,"ratio":2.241509433962264},{"id":"d-24e5c25900:0","name":"荣耀 Magic Vs3 · 内屏","short":136.18568640907586,"ratio":1.0871985157699444},{"id":"d-24e5c25900:1","name":"荣耀 Magic Vs3 · 外屏","short":66.54096083357665,"ratio":2.241509433962264},{"id":"d-4f098b2e6a:0","name":"荣耀 Magic V2 · 内屏","short":136.18568640907586,"ratio":1.0871985157699444},{"id":"d-4f098b2e6a:1","name":"荣耀 Magic V2 · 外屏","short":66.54096083357665,"ratio":2.241509433962264},{"id":"d-065f575662:0","name":"荣耀 Magic V2 至臻版 · 内屏","short":136.18568640907586,"ratio":1.0871985157699444},{"id":"d-065f575662:1","name":"荣耀 Magic V2 至臻版 · 外屏","short":66.54096083357665,"ratio":2.241509433962264},{"id":"d-e4ac0d8efc:0","name":"荣耀 Magic Vs2 · 内屏","short":136.18568640907586,"ratio":1.0871985157699444},{"id":"d-e4ac0d8efc:1","name":"荣耀 Magic Vs2 · 外屏","short":66.54096083357665,"ratio":2.241509433962264},{"id":"d-06206033f7:0","name":"荣耀 V Purse · 内屏","short":127.57210343135343,"ratio":1.1646825396825398},{"id":"d-06206033f7:1","name":"荣耀 V Purse · 外屏","short":68.87904320670322,"ratio":2.1580882352941178},{"id":"d-78fd7313ed:0","name":"荣耀 Magic V · 内屏","short":131.98475826739056,"ratio":1.1451612903225807},{"id":"d-78fd7313ed:1","name":"荣耀 Magic V · 外屏","short":63.68080380038566,"ratio":2.3703703703703702},{"id":"d-c59ee0337e:0","name":"荣耀 Magic Vs · 内屏","short":131.98475826739056,"ratio":1.1451612903225807},{"id":"d-c59ee0337e:1","name":"荣耀 Magic Vs · 外屏","short":63.68080380038566,"ratio":2.3703703703703702},{"id":"d-708dc67342:0","name":"荣耀 Magic Vs 至臻版 · 内屏","short":131.98475826739056,"ratio":1.1451612903225807},{"id":"d-708dc67342:1","name":"荣耀 Magic Vs 至臻版 · 外屏","short":63.68080380038566,"ratio":2.3703703703703702},{"id":"d-0152a81919:0","name":"荣耀 500 · 主屏","short":69.77471353276601,"ratio":2.1645569620253164},{"id":"d-f6400aafb7:0","name":"荣耀 500 Pro · 主屏","short":69.77471353276601,"ratio":2.1645569620253164},{"id":"d-d01eab740a:0","name":"荣耀 600 · 主屏","short":70.15677737320037,"ratio":2.1582278481012658},{"id":"d-dd1a7c7180:0","name":"荣耀 600 Pro · 主屏","short":70.15677737320037,"ratio":2.1582278481012658},{"id":"d-002dec8e88:0","name":"荣耀 Magic8 · 主屏","short":69.22614873289848,"ratio":2.1974522292993632},{"id":"d-456c615496:0","name":"荣耀 Magic8 Pro · 主屏","short":69.58974174219922,"ratio":2.2356687898089174},{"id":"d-abb0eeffd8:0","name":"荣耀 Magic8 Pro Air · 主屏","short":67.05221333197784,"ratio":2.1710526315789473},{"id":"d-9a6e375038:0","name":"荣耀 Magic8 RSR 保时捷设计 · 主屏","short":69.58974174219922,"ratio":2.2356687898089174},{"id":"d-cd05e7bf7c:0","name":"荣耀 MagicPad 3 12.5英寸 · 主屏","short":175.55374149659863,"ratio":1.5},{"id":"d-371b343005:0","name":"荣耀 MagicPad 3 13.3英寸 · 主屏","short":186.44123711340205,"ratio":1.4981273408239701},{"id":"d-840dba93a8:0","name":"荣耀 MagicPad 3 Pro 12.3英寸 · 主屏","short":168.16551724137932,"ratio":1.5625},{"id":"d-692a374bf9:0","name":"荣耀 MagicPad 3 Pro 13.3英寸 · 主屏","short":186.44123711340205,"ratio":1.4981273408239701},{"id":"d-8e84b6a9ab:0","name":"荣耀 MagicPad 4 12.1英寸 · 主屏","short":162.83835616438355,"ratio":1.6025641025641026},{"id":"d-6ad090654d:0","name":"荣耀 Play10 · 主屏","short":70.58457307256283,"ratio":2.2333333333333334},{"id":"d-f042138977:0","name":"荣耀 Play10C · 主屏","short":68.75479574556829,"ratio":2.227777777777778},{"id":"d-2e597c5e29:0","name":"荣耀 Play10T · 主屏","short":70.58457307256283,"ratio":2.2333333333333334},{"id":"d-fe9b0a9041:0","name":"荣耀 Power · 主屏","short":71.10423288261052,"ratio":2.2058823529411766},{"id":"d-fd8629f516:0","name":"荣耀 Power2 · 主屏","short":71.366938591848,"ratio":2.2},{"id":"d-fd6d786650:0","name":"荣耀 WIN · 主屏","short":71.75336024742091,"ratio":2.20125786163522},{"id":"d-34fa2e42ac:0","name":"荣耀 WIN RT · 主屏","short":71.75336024742091,"ratio":2.20125786163522},{"id":"d-553140d482:0","name":"荣耀 WIN Turbo · 主屏","short":71.366938591848,"ratio":2.2},{"id":"d-b5e21f3a97:0","name":"荣耀 X60 GT · 主屏","short":69.89397978144437,"ratio":2.22},{"id":"d-9ee8743622:0","name":"荣耀 X70 · 主屏","short":71.366938591848,"ratio":2.2},{"id":"d-a704a594c2:0","name":"荣耀 X70 Pro Max · 主屏","short":71.366938591848,"ratio":2.2},{"id":"d-2082980e61:0","name":"荣耀 X70i · 主屏","short":69.54656464502516,"ratio":2.2333333333333334},{"id":"d-1ae17a1970:0","name":"荣耀 X80i · 主屏","short":70.25091286968724,"ratio":2.1666666666666665},{"id":"d-2ba0591672:0","name":"荣耀 平板 10 · 主屏","short":163.2128514056225,"ratio":1.6},{"id":"d-401ddda3de:0","name":"荣耀 平板 10 Pro · 主屏","short":160.60481099656357,"ratio":1.5217391304347827},{"id":"d-997e1cd722:0","name":"荣耀 平板 GT · 主屏","short":160.60481099656357,"ratio":1.5217391304347827},{"id":"d-423d5aa050:0","name":"荣耀 平板 GT 2 Pro · 主屏","short":175.55374149659863,"ratio":1.5},{"id":"d-7f9d86b126:0","name":"荣耀 平板 GT Pro · 主屏","short":168.16551724137932,"ratio":1.5625},{"id":"d-257ffafb6b:0","name":"荣耀 平板 V9 · 主屏","short":160.60481099656357,"ratio":1.5217391304347827},{"id":"d-22d1a7685f:0","name":"荣耀 平板 X10 · 主屏","short":147.2463768115942,"ratio":1.6},{"id":"d-0a33c405bd:0","name":"荣耀 平板 X10 Pro · 主屏","short":149.81019607843137,"ratio":1.6675531914893618},{"id":"d-8e8c13e680:0","name":"荣耀 平板 X10 Pro Max · 主屏","short":173.78947368421052,"ratio":1.6025641025641026},{"id":"d-914600a4b0:0","name":"荣耀 平板 X9 · 主屏","short":147.2463768115942,"ratio":1.6},{"id":"d-8ddea3384c:0","name":"荣耀 平板 X9 Pro · 主屏","short":150.14778325123152,"ratio":1.6666666666666667},{"id":"d-d83f017188:0","name":"荣耀 畅玩 70 Plus · 主屏","short":70.20043106150344,"ratio":2.236111111111111},{"id":"d-44a20eba6f:0","name":"荣耀 畅玩 70C · 主屏","short":70.3570239280224,"ratio":2.2222222222222223},{"id":"d-b5d3c7c431:0","name":"荣耀 畅玩 80 · 主屏","short":70.3570239280224,"ratio":2.2222222222222223},{"id":"d-71805675bc:0","name":"荣耀 畅玩 80 Plus · 主屏","short":68.75479574556829,"ratio":2.227777777777778},{"id":"d-5f96f55fce:0","name":"荣耀 畅玩 80 Pro · 主屏","short":70.51151125823093,"ratio":2.236111111111111},{"id":"d-7252057d4f:0","name":"荣耀 畅玩 80m · 主屏","short":70.3570239280224,"ratio":2.2222222222222223},{"id":"d-98d3741c43:0","name":"OPPO Find N5 · 内屏","short":138.5902912621359,"ratio":1.103202846975089},{"id":"d-98d3741c43:1","name":"OPPO Find N5 · 外屏","short":67.18329466357308,"ratio":2.294736842105263},{"id":"d-8da56cd2f5:0","name":"OPPO Find N3 · 内屏","short":135.2281690140845,"ratio":1.0758377425044092},{"id":"d-8da56cd2f5:1","name":"OPPO Find N3 · 外屏","short":65.76890951276101,"ratio":2.225806451612903},{"id":"d-13db89cd8d:0","name":"OPPO Find N3 Flip · 内屏","short":68.06947890818859,"ratio":2.3333333333333335},{"id":"d-13db89cd8d:1","name":"OPPO Find N3 Flip · 外屏","short":38.8112,"ratio":1.8848167539267016},{"id":"d-a8d6d21aef:0","name":"OPPO Find N2 · 内屏","short":123.01837837837837,"ratio":1.0714285714285714},{"id":"d-a8d6d21aef:1","name":"OPPO Find N2 · 外屏","short":63.94405594405595,"ratio":1.962962962962963},{"id":"d-d66cd734d0:0","name":"OPPO Find N2 Flip · 内屏","short":68.06947890818859,"ratio":2.3333333333333335},{"id":"d-d66cd734d0:1","name":"OPPO Find N2 Flip · 外屏","short":38.8112,"ratio":1.8848167539267016},{"id":"d-9afe840880:0","name":"OPPO Find N · 内屏","short":123.01837837837837,"ratio":1.0714285714285714},{"id":"d-9afe840880:1","name":"OPPO Find N · 外屏","short":62.425870646766164,"ratio":1.9959514170040487},{"id":"d-fade9b17fb:0","name":"小米 MIX Flip 2 · 内屏","short":67.5179490220762,"ratio":2.3790849673202614},{"id":"d-fade9b17fb:1","name":"小米 MIX Flip 2 · 外屏","short":66.75777487094886,"ratio":1.1523178807947019},{"id":"d-a06600282f:0","name":"小米 Xiaomi 15 Ultra · 主屏","short":70.06896551724138,"ratio":2.2222222222222223},{"id":"d-103919b14a:0","name":"小米 Xiaomi 17 Pro · 主屏","short":66.78448275862068,"ratio":2.177049180327869},{"id":"d-6b3eb9a0ba:0","name":"小米 Xiaomi 17 Pro Max · 主屏","short":73.26923076923077,"ratio":2.1733333333333333},{"id":"d-6d88eca1a8:0","name":"小米 MIX Flip · 内屏","short":67.58608695652174,"ratio":2.3790849673202614},{"id":"d-6d88eca1a8:1","name":"小米 MIX Flip · 外屏","short":66.70260869565217,"ratio":1.1523178807947019},{"id":"d-a58f027d61:0","name":"小米 MIX Fold 4 · 内屏","short":135.08295111844276,"ratio":1.118705035971223},{"id":"d-a58f027d61:1","name":"小米 MIX Fold 4 · 外屏","short":65.63640920645523,"ratio":2.3333333333333335},{"id":"d-5b94265762:0","name":"小米 Xiaomi 15 Pro · 主屏","short":70.06896551724138,"ratio":2.2222222222222223},{"id":"d-bb9ece9ae7:0","name":"小米 MIX Fold 3 · 内屏","short":135.3470598381399,"ratio":1.1273486430062631},{"id":"d-bb9ece9ae7:1","name":"小米 MIX Fold 3 · 外屏","short":65.63640920645523,"ratio":2.3333333333333335},{"id":"d-4577403d98:0","name":"小米 MIX Fold 2 · 内屏","short":135.0994844074844,"ratio":1.128526645768025},{"id":"d-4577403d98:1","name":"小米 MIX Fold 2 · 外屏","short":65.63640920645523,"ratio":2.3333333333333335},{"id":"d-a1560b0c9b:0","name":"小米 MIX Fold · 内屏","short":122.07239999999999,"ratio":1.3333333333333333},{"id":"d-a1560b0c9b:1","name":"小米 MIX Fold · 外屏","short":52.369847874516495,"ratio":3.0},{"id":"d-d277a38998:0","name":"三星 Galaxy A56 5G · 主屏","short":71.31532064044009,"ratio":2.1666666666666665},{"id":"d-2f37e7fec1:0","name":"三星 Galaxy Z Flip6 · 内屏","short":64.43573768471539,"ratio":2.4444444444444446},{"id":"d-2f37e7fec1:1","name":"三星 Galaxy Z Flip6 · 外屏","short":59.89010690609485,"ratio":1.038888888888889},{"id":"d-cb37a6fb15:0","name":"三星 Galaxy Z Fold6 · 内屏","short":125.80730448882619,"ratio":1.1637931034482758},{"id":"d-cb37a6fb15:1","name":"三星 Galaxy Z Fold6 · 外屏","short":60.37504790790938,"ratio":2.4545454545454546},{"id":"d-b51b0912e9:0","name":"三星 Galaxy Z Flip5 · 内屏","short":64.43573768471539,"ratio":2.4444444444444446},{"id":"d-b51b0912e9:1","name":"三星 Galaxy Z Flip5 · 外屏","short":59.89010690609485,"ratio":1.038888888888889},{"id":"d-5da7a7734a:0","name":"三星 Galaxy Z Fold5 · 内屏","short":123.52754493678214,"ratio":1.2008830022075054},{"id":"d-5da7a7734a:1","name":"三星 Galaxy Z Fold5 · 外屏","short":57.261396485972725,"ratio":2.561946902654867},{"id":"d-0fea3b156d:0","name":"三星 W24 · 内屏","short":123.52754493678214,"ratio":1.2008830022075054},{"id":"d-0fea3b156d:1","name":"三星 W24 · 外屏","short":57.261396485972725,"ratio":2.561946902654867},{"id":"d-892cce441a:0","name":"三星 W24 Flip · 内屏","short":64.43573768471539,"ratio":2.4444444444444446},{"id":"d-892cce441a:1","name":"三星 W24 Flip · 外屏","short":59.89010690609485,"ratio":1.038888888888889},{"id":"d-488040a6a4:0","name":"三星 Galaxy Z Flip4 · 内屏","short":64.43573768471539,"ratio":2.4444444444444446},{"id":"d-488040a6a4:1","name":"三星 Galaxy Z Flip4 · 外屏","short":21.851045159989933,"ratio":1.9692307692307693},{"id":"d-337fa2dc9a:0","name":"三星 Galaxy Z Fold4 · 内屏","short":123.52754493678214,"ratio":1.2008830022075054},{"id":"d-337fa2dc9a:1","name":"三星 Galaxy Z Fold4 · 外屏","short":57.261396485972725,"ratio":2.561946902654867},{"id":"d-5aab64f872:0","name":"三星 W23 · 内屏","short":123.52754493678214,"ratio":1.2008830022075054},{"id":"d-5aab64f872:1","name":"三星 W23 · 外屏","short":57.261396485972725,"ratio":2.561946902654867},{"id":"d-cf15ba5a70:0","name":"三星 W23 Flip · 内屏","short":64.43573768471539,"ratio":2.4444444444444446},{"id":"d-cf15ba5a70:1","name":"三星 W23 Flip · 外屏","short":21.851045159989933,"ratio":1.9692307692307693},{"id":"d-30abab2271:0","name":"三星 Galaxy A72 · 主屏","short":69.6243654822335,"ratio":2.2222222222222223},{"id":"d-e4ea467c57:0","name":"三星 Galaxy S21 · 主屏","short":65.15914489311164,"ratio":2.2222222222222223},{"id":"d-5c5ef54ce1:0","name":"三星 Galaxy Z Flip3 5G · 内屏","short":64.43573768471539,"ratio":2.4444444444444446},{"id":"d-5c5ef54ce1:1","name":"三星 Galaxy Z Flip3 5G · 外屏","short":21.851045159989933,"ratio":1.9692307692307693},{"id":"d-701af9f150:0","name":"三星 Galaxy Z Fold3 5G · 内屏","short":120.65770100285542,"ratio":1.248868778280543},{"id":"d-701af9f150:1","name":"三星 Galaxy Z Fold3 5G · 外屏","short":54.2362064006665,"ratio":2.7259615384615383},{"id":"d-0527ffe58b:0","name":"三星 W22 5G · 内屏","short":120.65770100285542,"ratio":1.248868778280543},{"id":"d-0527ffe58b:1","name":"三星 W22 5G · 外屏","short":54.2362064006665,"ratio":2.7259615384615383},{"id":"d-46a9563596:0","name":"三星 Galaxy Z Flip · 内屏","short":64.51947066363527,"ratio":2.4407407407407407},{"id":"d-46a9563596:1","name":"三星 Galaxy Z Flip · 外屏","short":9.772131384020076,"ratio":2.6785714285714284},{"id":"d-4fc27f7094:0","name":"三星 Galaxy Z Flip 5G · 内屏","short":64.51947066363527,"ratio":2.4407407407407407},{"id":"d-4fc27f7094:1","name":"三星 Galaxy Z Flip 5G · 外屏","short":9.772131384020076,"ratio":2.6785714285714284},{"id":"d-bcd916a9ba:0","name":"三星 Galaxy Z Fold2 5G · 内屏","short":120.65770100285542,"ratio":1.248868778280543},{"id":"d-bcd916a9ba:1","name":"三星 Galaxy Z Fold2 5G · 外屏","short":53.480767932692345,"ratio":2.769607843137255},{"id":"d-3018ef3705:0","name":"三星 W21 5G · 内屏","short":120.65770100285542,"ratio":1.248868778280543},{"id":"d-3018ef3705:1","name":"三星 W21 5G · 外屏","short":53.480767932692345,"ratio":2.769607843137255},{"id":"d-93779b7929:0","name":"三星 Galaxy Fold · 内屏","short":107.72010765040217,"ratio":1.4010416666666667},{"id":"d-93779b7929:1","name":"三星 Galaxy Fold · 外屏","short":46.02553084598995,"ratio":2.3333333333333335},{"id":"d-42d576a3cf:0","name":"三星 W20 5G · 内屏","short":107.72010765040217,"ratio":1.4010416666666667},{"id":"d-42d576a3cf:1","name":"三星 W20 5G · 外屏","short":46.02553084598995,"ratio":2.3333333333333335},{"id":"d-6a8b945631:0","name":"苹果 iPhone 17 Pro · 主屏","short":66.59217391304347,"ratio":2.174129353233831},{"id":"d-97403edcc5:0","name":"苹果 iPhone 17 Pro Max · 主屏","short":72.88695652173914,"ratio":2.172727272727273},{"id":"d-54fcd71ebb:0","name":"苹果 iPhone 13 · 主屏","short":64.60434782608695,"ratio":2.164102564102564},{"id":"d-a5b5ea2498:0","name":"苹果 iPhone 8 · 主屏","short":58.43558282208589,"ratio":1.7786666666666666},{"id":"d-fd82c6a230:0","name":"苹果 iPhone X · 主屏","short":62.390829694323145,"ratio":2.1653333333333333},{"id":"d-54a6e54764:0","name":"苹果 iPhone 6 · 主屏","short":58.43558282208589,"ratio":1.7786666666666666},{"id":"d-6ef0ae02c4:0","name":"苹果 iPhone 5 · 主屏","short":49.86503067484663,"ratio":1.775},{"id":"d-8ff800de27:0","name":"苹果 iPhone 4 · 主屏","short":49.86503067484663,"ratio":1.5},{"id":"d-ff481bb541:0","name":"vivo vivo Y600 · 主屏","short":71.19088495235452,"ratio":2.2222222222222223},{"id":"d-9fcfef278d:0","name":"vivo vivo X300 Pro · 主屏","short":70.66972181214695,"ratio":2.2222222222222223},{"id":"d-68f30ece3e:0","name":"vivo vivo Y500 · 主屏","short":70.76158528880538,"ratio":2.214814814814815},{"id":"d-97f4b5aab6:0","name":"vivo vivo Y500 Pro · 主屏","short":69.52316290369028,"ratio":2.2222222222222223}]</script>
 <script>
 const models = [
-  {name:'手机 · 1060 px 样例', short:66.45, ratio:2.084, type:'phone', portrait:[8.71,41.89,1.54], landscape:[6.4,29.91,0], estimated:true},
-  {name:'手机 · 1080 px 样例', short:69.4, ratio:1.997, type:'phone', portrait:[9.13,43.79,1.54], landscape:[6.94,34.21,0], estimated:true},
-  {name:'手机 · 1260 px 样例', short:72.7, ratio:1.983, type:'phone', portrait:[9.52,45.83,1.54], landscape:[6.94,34.21,0], estimated:true},
+  {name:'1080 px 手机样例', short:69.4, ratio:1.997, type:'phone', portrait:[9.13,43.79,1.54], landscape:[6.94,34.21,0], estimated:true},
   {name:'小折叠 · Find N2 展开样例', short:132.2, ratio:1.17, type:'fold', portrait:[9,43.72,2.78], split:[54.5,5,6]},
   {name:'大折叠 · Mate Xs 2 展开样例', short:139.3, ratio:1.07, type:'fold', portrait:[9.22,44.35,2.78], split:[54.5,5,6]},
   {name:'小屏 Pad · 11 英寸档', short:154.84, ratio:1.29, type:'pad', portrait:[13.4,58.7,3.8], split:[58.5,3,15]},
@@ -130,23 +172,36 @@ function makeGroup(layout, width) {
   return group;
 }
 
-function render(card, item, direction, split, scale) {
+function defaultHeights(item, direction) {
+  const fallback = caps[item.type][direction].map(value => item.short * value / 100);
+  const raw = item.type === 'pad' && direction === 'landscape'
+    ? [fallback[0],fallback[1],item.portrait[2]]
+    : (item[direction] || item.portrait);
+  return raw.map((value,index) => Math.min(value,fallback[index]));
+}
+
+const heightLabels = ['工具条','键盘区','底部抬高'];
+
+function render(card, item, direction, split, scale, override) {
   const part = name => card.querySelector('[data-part="' + name + '"]');
   const keys = part('keys');
   const sample = part('sample');
   const isLandscape = direction === 'landscape';
   const padLandscape = item.type === 'pad' && isLandscape;
-  const limit = caps[item.type][direction];
-  const fallback = limit.map(value => item.short * value / 100);
-  const raw = padLandscape ? [fallback[0],fallback[1],item.portrait[2]] : (item[direction] || item.portrait);
-  const heights = raw.map((value,index) => Math.min(value,fallback[index]));
+  const heights = override || defaultHeights(item,direction);
+  part('edit').replaceChildren(...heights.map((height,index) => {
+    const label = document.createElement('span');
+    label.textContent = heightLabels[index] + '  ' + mm(height);
+    return label;
+  }));
+  part('edit').setAttribute('aria-label',item.name + '，修改键盘高度');
   const physicalWidth = isLandscape ? item.short * item.ratio : item.short;
   const physicalHeight = isLandscape ? item.short : item.short * item.ratio;
   const frame = item.type === 'phone' ? 10 : 14;
   const pixels = value => value * scale;
   const device = part('device');
   device.classList.toggle('pad',item.type !== 'phone');
-  card.style.width = Math.max(112, pixels(physicalWidth) + frame) + 'px';
+  card.style.width = Math.max(154, pixels(physicalWidth) + frame) + 'px';
   card.querySelector('.screen-dimensions').textContent =
     physicalWidth.toFixed(1) + ' × ' + physicalHeight.toFixed(1) + ' mm';
   part('rotate').textContent = (isLandscape ? '横屏' : '竖屏') + ' ↻';
@@ -190,9 +245,10 @@ function render(card, item, direction, split, scale) {
     row.append(label,amount);
     return row;
   }));
-  const notes = ['高度按主标注与短边上限取较小值。'];
-  if (item.estimated) notes.push('短边按原图工具栏尺寸及其占比估算。');
-  if (padLandscape) notes.push('原图未单列横屏底部，预览沿用竖屏值。');
+  const notes = [override ? '当前使用手动高度。' : '高度按主标注与短边上限取较小值。'];
+  if (item.id) notes.push('设备尺寸来自设备库，高度默认参考所在档位的最近样例。');
+  if (item.estimated && !item.id) notes.push('短边按原图工具栏尺寸及其占比估算。');
+  if (padLandscape && !override) notes.push('原图未单列横屏底部，预览沿用竖屏值。');
   if (split) notes.push('预览优先按间距比例上限，键区居中，实际留白随屏宽变化。');
   card.querySelector('.preview-note').textContent = notes.join('');
   keys.onclick = event => {
@@ -210,28 +266,52 @@ const canvas = byId('comparison');
 const board = byId('board');
 let scale = 1.15;
 let fitting = false;
-const previews = [...models].sort((first, second) => first.short - second.short).map(item => {
+const previews = [];
+const tierNames = {phone:'直板手机 ≤90 mm',fold:'折叠屏 90–150 mm',pad:'平板 >150 mm'};
+function sizeTier(short) {
+  return short <= 90 ? 'phone' : short <= 150 ? 'fold' : 'pad';
+}
+
+function insertPreview(item) {
   const card = byId('preview-template').content.firstElementChild.cloneNode(true);
   card.querySelector('h3').textContent = item.name;
   card.querySelector('.short-edge').textContent = '短边 ' + (item.estimated ? '≈ ' : '') + mm(item.short);
-  const rotate = card.querySelector('[data-part="rotate"]');
-  const split = card.querySelector('[data-part="split"]');
-  split.hidden = !item.split;
-  const preview = {card, item, direction:'portrait', split:false};
-  rotate.onclick = () => {
+  const control = name => card.querySelector('[data-part="' + name + '"]');
+  const preview = {card,item,direction:'portrait',split:false,overrides:{}};
+  control('split').hidden = !item.split;
+  control('remove').hidden = !item.id;
+  control('remove').onclick = () => {
+    previews.splice(previews.indexOf(preview),1);
+    syncAxis();
+  };
+  control('rotate').onclick = () => {
     preview.direction = preview.direction === 'portrait' ? 'landscape' : 'portrait';
     updateCanvas();
   };
-  split.onclick = () => {
+  control('split').onclick = () => {
     preview.split = !preview.split;
     drawPreview(preview);
   };
-  canvas.append(card);
+  control('edit').onclick = () => openHeightEditor(preview);
+  previews.push(preview);
   return preview;
-});
+}
 
-function drawPreview({card,item,direction,split}) {
-  render(card,item,direction,split,scale);
+function syncAxis() {
+  previews.sort((first,second) => first.item.short - second.item.short);
+  let previous = '';
+  for (const {card,item} of previews) {
+    const type = sizeTier(item.short);
+    card.classList.toggle('tier-start',type !== previous);
+    card.querySelector('.tier-label').textContent = type !== previous ? tierNames[type] : '';
+    previous = type;
+  }
+  canvas.replaceChildren(...previews.map(preview => preview.card));
+  updateCanvas();
+}
+
+function drawPreview({card,item,direction,split,overrides}) {
+  render(card,item,direction,split,scale,overrides[direction]);
 }
 
 function fitScale() {
@@ -242,7 +322,7 @@ function fitScale() {
     const candidate = (low + high) / 2;
     const width = previews.reduce((sum,{item,direction}) => {
       const screen = item.short * (direction === 'landscape' ? item.ratio : 1);
-      return sum + Math.max(112,screen * candidate + (item.type === 'phone' ? 10 : 14));
+      return sum + Math.max(154,screen * candidate + (item.type === 'phone' ? 10 : 14));
     },0);
     if (width > available) high = candidate;
     else low = candidate;
@@ -251,8 +331,15 @@ function fitScale() {
 }
 
 function updateCanvas() {
+  if (realSize && !validCalibration()) {
+    realSize = false;
+    fitting = true;
+    calibrationStatus = '显示配置已变化，请重新校准。';
+  }
   if (fitting) scale = fitScale();
-  byId('scale').textContent = scale.toFixed(2) + ' px/mm';
+  byId('real-size').setAttribute('aria-pressed', String(realSize));
+  byId('scale').title = calibrationStatus;
+  byId('scale').textContent = (realSize ? '1:1 · ' : '') + scale.toFixed(2) + ' px/mm';
   previews.forEach(drawPreview);
 }
 
@@ -263,6 +350,7 @@ function setOrientation(direction) {
 
 function zoom(factor) {
   fitting = false;
+  realSize = false;
   scale = Math.min(3,Math.max(.55,scale * factor));
   updateCanvas();
 }
@@ -273,11 +361,156 @@ byId('zoom-out').onclick = () => zoom(1/1.2);
 byId('zoom-in').onclick = () => zoom(1.2);
 byId('fit').onclick = () => {
   fitting = true;
+  realSize = false;
   updateCanvas();
   board.scrollLeft = 0;
 };
-window.addEventListener('resize', () => { if (fitting) updateCanvas(); });
-updateCanvas();
+const catalog = JSON.parse(byId('keyboard-catalog').textContent);
+const catalogById = new Map(catalog.map(item => [item.id,item]));
+const search = byId('device-search');
+const choices = byId('device-choice');
+function refreshPicker() {
+  const query = search.value.trim().toLowerCase();
+  const added = new Set(previews.map(preview => preview.item.id));
+  const matches = catalog.filter(item => !added.has(item.id) && item.name.toLowerCase().includes(query));
+  choices.replaceChildren(...matches.map(item => new Option(item.name + ' · ' + mm(item.short),item.id)));
+  choices.selectedIndex = matches.length ? 0 : -1;
+  byId('confirm-device').disabled = !matches.length;
+  byId('search-status').textContent = matches.length ? matches.length + ' 个屏幕' : '没有匹配的可添加屏幕';
+}
+search.oninput = refreshPicker;
+byId('add-device').onclick = () => {
+  search.value = '';
+  refreshPicker();
+  byId('picker').showModal();
+  search.focus();
+};
+function catalogPreview(screen) {
+  const type = sizeTier(screen.short);
+  const nearest = models.filter(item => item.type === type).reduce((best,item) =>
+    Math.abs(item.short - screen.short) < Math.abs(best.short - screen.short) ? item : best);
+  return {...nearest,...screen,type,estimated:true};
+}
+byId('add-form').onsubmit = event => {
+  event.preventDefault();
+  const screen = catalogById.get(choices.value);
+  if (!screen || previews.some(preview => preview.item.id === screen.id)) return;
+  const preview = insertPreview(catalogPreview(screen));
+  syncAxis();
+  byId('picker').close();
+  preview.card.scrollIntoView({block:'nearest',inline:'center'});
+};
+
+const editFields = ['edit-toolbar','edit-keys','edit-inset'].map(byId);
+let editing;
+function openHeightEditor(preview) {
+  editing = preview;
+  const {item,direction,overrides} = preview;
+  byId('height-context').textContent = item.name + ' · ' + (direction === 'portrait' ? '竖屏' : '横屏');
+  const values = overrides[direction] || defaultHeights(item,direction);
+  editFields.forEach((field,index) => { field.value = values[index].toFixed(2); });
+  byId('edit-error').textContent = '';
+  byId('height-editor').showModal();
+}
+byId('height-form').onsubmit = event => {
+  event.preventDefault();
+  const values = editFields.map(field => field.valueAsNumber);
+  const {item,direction} = editing;
+  const height = direction === 'portrait' ? item.short * item.ratio : item.short;
+  if (values.some(value => !Number.isFinite(value) || value < 0) || values.reduce((sum,value) => sum + value,0) > height) {
+    byId('edit-error').textContent = '三项高度之和不能超过屏幕高度 ' + mm(height) + '。';
+    return;
+  }
+  editing.overrides[direction] = values;
+  drawPreview(editing);
+  byId('height-editor').close();
+};
+byId('reset-height').onclick = () => {
+  delete editing.overrides[editing.direction];
+  drawPreview(editing);
+  byId('height-editor').close();
+};
+
+const calibrationKey = 'deviceAtlasCalibration';
+let calibration;
+let calibrationStatus = '';
+let realSize = false;
+try { calibration = JSON.parse(localStorage.getItem(calibrationKey)); } catch {}
+function displaySignature() {
+  return {dpr:window.devicePixelRatio || 1,width:window.screen.width,height:window.screen.height};
+}
+function validCalibration() {
+  const current = displaySignature();
+  return Number.isFinite(calibration?.pxPerMm) && calibration.pxPerMm >= .5 && calibration.pxPerMm <= 12 &&
+    Object.keys(current).every(key => calibration.signature?.[key] === current[key]);
+}
+function updateRuler() {
+  const pxPerMm = byId('calib-value').valueAsNumber;
+  if (pxPerMm >= .5 && pxPerMm <= 12) byId('ruler').style.width = pxPerMm * Number(byId('reference').value) + 'px';
+}
+function openCalibration() {
+  byId('calib-value').value = byId('calib-range').value = validCalibration() ? calibration.pxPerMm : 3.78;
+  updateRuler();
+  byId('calibration').showModal();
+}
+byId('calibrate').onclick = openCalibration;
+byId('reference').onchange = updateRuler;
+byId('calib-range').oninput = () => {
+  byId('calib-value').value = byId('calib-range').value;
+  updateRuler();
+};
+byId('calib-value').oninput = () => {
+  byId('calib-range').value = byId('calib-value').value;
+  updateRuler();
+};
+function applyCalibration() {
+  fitting = false;
+  realSize = true;
+  scale = calibration.pxPerMm;
+  updateCanvas();
+}
+byId('real-size').onclick = () => validCalibration() ? applyCalibration() : openCalibration();
+byId('calibration-form').onsubmit = event => {
+  event.preventDefault();
+  calibration = {pxPerMm:byId('calib-value').valueAsNumber,signature:displaySignature(),referenceMm:Number(byId('reference').value)};
+  calibrationStatus = '';
+  try { localStorage.setItem(calibrationKey,JSON.stringify(calibration)); } catch {
+    calibrationStatus = '校准仅在当前页面有效。';
+  }
+  byId('calibration').close();
+  applyCalibration();
+};
+document.querySelectorAll('[data-close]').forEach(button => {
+  button.onclick = () => byId(button.dataset.close).close();
+});
+
+const workspace = byId('workbench');
+function syncFullscreen() {
+  const active = document.fullscreenElement === workspace || workspace.classList.contains('expanded');
+  byId('fullscreen').textContent = active ? '退出全屏' : '全屏';
+  byId('fullscreen').setAttribute('aria-pressed',String(active));
+  updateCanvas();
+}
+byId('fullscreen').onclick = async () => {
+  if (document.fullscreenElement === workspace) return document.exitFullscreen();
+  if (workspace.classList.contains('expanded')) {
+    workspace.classList.remove('expanded');
+    syncFullscreen();
+    return;
+  }
+  try { await workspace.requestFullscreen(); }
+  catch { workspace.classList.add('expanded'); syncFullscreen(); }
+};
+document.addEventListener('fullscreenchange',syncFullscreen);
+document.addEventListener('keydown',event => {
+  if (event.key === 'Escape' && !workspace.querySelector('dialog[open]') && workspace.classList.contains('expanded')) {
+    workspace.classList.remove('expanded');
+    syncFullscreen();
+  }
+});
+window.addEventListener('resize', () => { if (fitting || realSize) updateCanvas(); });
+models.forEach(insertPreview);
+syncAxis();
 </script>
 </body>
 </html>
