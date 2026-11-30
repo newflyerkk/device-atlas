@@ -13,7 +13,6 @@
 .matrix tbody tr:first-child td:first-of-type::after{content:"";position:absolute;width:7px;height:7px;left:-5px;top:-7px;border-top:2px solid #345d66;border-left:2px solid #345d66;transform:rotate(45deg)}
 .axis-y-cut{position:absolute;right:2px;top:-2px;transform:translateY(-50%);color:#0b665b;background:#fff;padding:0 7px;font-size:12px;font-weight:750}
 .axis-y-cut::after{content:"";position:absolute;width:6px;border-top:1px solid #345d66;right:-6px;top:50%}
-.matrix tbody th{padding-right:13px}.matrix tbody th .axis-band{color:#536c74;font-weight:500}
 .matrix tfoot th{width:78px}
 .matrix tfoot td{height:30px;padding:0;vertical-align:top}
 .matrix tfoot td::before{content:"";position:absolute;left:-2px;right:-2px;top:-2px;border-top:2px solid #345d66}
@@ -236,9 +235,7 @@ function render() {
   for(let y=yCuts.length;y>=0;y--){
     const line=create('tr'), header=create('th');
     header.scope='row';
-    const band=create('span',range(yCuts,y));
-    band.className='axis-band';
-    header.append(band);
+    header.setAttribute('aria-label',range(yCuts,y)+' mm');
     if(y<yCuts.length){
       const tick=create('span',yCuts[y]);
       tick.className='axis-y-cut';
