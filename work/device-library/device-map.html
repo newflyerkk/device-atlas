@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>屏幕尺寸地图 · Device Atlas</title>
+<style>
+:root{font:15px/1.6 system-ui,"PingFang SC",sans-serif;color:#182e39;background:#f3f7f7;--line:#d0dfe1;--ink:#123b47;--muted:#46646e;--accent:#087568}
+*{box-sizing:border-box}body{margin:0}header{background:white;border-bottom:1px solid var(--line)}nav,main{margin:auto;max-width:1440px;padding:0 clamp(14px,4vw,52px)}nav{display:flex;gap:16px;align-items:center;min-height:60px;flex-wrap:wrap}a{color:#075c64;text-underline-offset:4px}h1,h2,h3,p{margin:0}h1{font-size:clamp(32px,5vw,54px);letter-spacing:-.04em;line-height:1.16}h2{font-size:22px}.intro{padding:30px 0 22px}.intro p{color:var(--muted);margin-top:10px;max-width:920px}.counts{display:flex;gap:12px 24px;flex-wrap:wrap;margin-top:14px;font-size:14px}.counts b{color:var(--accent)}.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:16px;min-width:0}.layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(310px,1fr);gap:14px}.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:12px}.controls label{display:grid;gap:4px;color:var(--muted);font-size:12px}.controls input{width:min(100%,195px)}button,input,select{font:inherit;border:1px solid #b9ced1;border-radius:7px;padding:6px 9px;min-height:36px;color:inherit;background:#fff}button{cursor:pointer}button:hover{background:#e6f4ef}button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.chart-scroll,.table-scroll{overflow:auto}.matrix{border-spacing:3px;table-layout:fixed;min-width:490px;width:100%;text-align:center}.matrix th{font-size:11px;color:var(--muted);white-space:nowrap}.matrix th:first-child{width:72px}.matrix td{padding:0}.matrix button{width:100%;height:45px;padding:0;border-color:transparent;font-variant-numeric:tabular-nums;font-weight:700;background:var(--cell,#f4f7f7)}.matrix button[aria-pressed=true]{outline:2px solid #065c63;outline-offset:-2px}.axis{font-weight:700;font-size:12px;color:var(--muted)}.x{text-align:center}.help{font-size:12px;color:var(--muted);margin-top:6px}.details-head{min-height:74px}#cell-label{margin-bottom:4px}.data-table{border-collapse:collapse;width:100%;text-align:left;font-size:13px}.data-table th,.data-table td{padding:8px;border-bottom:1px solid var(--line)}.data-table th{background:#edf4f4;position:sticky;top:0;white-space:nowrap}.device-rows{max-height:485px}.data-table td:last-child{white-space:nowrap}.section{margin:17px 0}.section h2{margin-bottom:8px}.section li,.section p{margin-block:6px}.cut-control{display:flex;flex-wrap:wrap;align-items:end;gap:8px}.cut-control input{width:210px}.cut-control label{display:grid;gap:3px;font-size:12px;color:var(--muted)}#cut-status{min-height:1.5em}.strip{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.strip p{font-size:13px}.scatter{display:block;width:100%;height:400px}.empty{padding:14px;color:var(--muted)}footer{margin:20px 0 35px;color:var(--muted);font-size:12px}@media(max-width:875px){.layout,.strip{grid-template-columns:1fr}.device-rows{max-height:360px}}
+</style>
+</head>
+<body>
+<header><nav><a href="./">← Device Atlas 设备库</a><a href="./keyboard-adaptation.html">旧版适配规则</a></nav></header>
+<main>
+<section class="intro"><h1>屏幕尺寸地图</h1><p>按当前方向的屏幕物理底边和竖边划档。底边决定键盘可用宽度和左右缩进，竖边决定键盘、工具栏及底部可占用的高度。</p><div class="counts" id="counts"></div></section>
+<div class="layout">
+<section class="panel" aria-labelledby="matrix-title">
+<h2 id="matrix-title">二维分档</h2>
+<div class="controls">
+<label>设备形态<select id="shape"><option value="">全部</option></select></label>
+<label>方向<select id="orientation"><option value="">横竖屏</option><option>竖屏</option><option>横屏</option></select></label>
+<label>机型或屏幕<input id="search" type="search" placeholder="例如 iPhone Duo"></label>
+</div>
+<p class="axis">↑ 屏幕竖边（mm）</p>
+<div class="chart-scroll" tabindex="0" aria-label="二维分档矩阵"><table class="matrix" id="matrix"></table></div>
+<p class="axis x">屏幕底边（mm） →</p><p class="help">颜色越深，屏幕状态越多。点击任一格查看全部机型；每段包含下限，达到断点即进入下一档。</p>
+</section>
+<section class="panel" aria-labelledby="cell-label"><div class="details-head"><h2 id="cell-label">格内设备</h2><p class="help" id="cell-count" aria-live="polite"></p><p class="help" id="cell-mix"></p></div>
+<div class="table-scroll device-rows" tabindex="0" aria-label="格内机型列表"><table class="data-table"><thead><tr><th>品牌与机型</th><th>形态 / 屏幕</th><th>方向</th><th>底边 × 竖边（mm）</th></tr></thead><tbody id="devices"></tbody></table></div></section>
+</div>
+<section class="panel section"><h2>试改断点</h2><p>推荐起点为两轴各用 55、85、115、140、170、215 mm。底边和竖边可独立调整，尚未占用的格保留供后续机型进入。</p>
+<form class="cut-control" id="cuts"><label>底边断点（mm）<input id="xcuts" value="55, 85, 115, 140, 170, 215" required></label><label>竖边断点（mm）<input id="ycuts" value="55, 85, 115, 140, 170, 215" required></label><button type="submit">应用断点</button><button type="button" id="reset">恢复推荐断点</button></form><p id="cut-status" class="help" role="status"></p></section>
+<section class="panel section"><h2>屏幕状态散点</h2><p class="help">按毫米等距绘制。每个点是一种屏幕方向，重合点会叠加。散点响应上方筛选和断点设置。</p><canvas id="scatter" class="scatter" role="img" aria-label="屏幕物理底边和竖边散点图，明细见上方分档矩阵"></canvas></section>
+<section class="panel section"><h2>为什么这样分</h2>
+<div class="strip">
+<div><h3>紧凑屏与手机</h3><p>55 mm 单列紧凑屏，85 mm 在主流手机短向尺寸与较宽屏之间留出过渡。55–85 × 140–170 mm 与它的横屏对称格各有 <b id="phone-count"></b> 个状态。</p></div>
+<div><h3>折叠屏过渡</h3><p>115 和 140 mm 切出折叠展开屏的中间区间。底边 115–140、竖边 140–170 mm 的格有 <b id="fold-count"></b> 个状态。落在同一格的机型共用同一套键盘默认值。</p></div>
+<div><h3>同宽时看高度</h3><p>底边 140–170 mm 时，竖边 55–85 mm 的格有 <b id="low-count"></b> 个状态，竖边 ≥215 mm 的格有 <b id="high-count"></b> 个状态。170 mm 切出多数平板长边，215 mm 区分更高的内容空间。</p></div>
+</div>
+<p>各断点 ±2 mm 内的尺寸记录依次为 <b id="edge-counts"></b> 条。断点基于设备库分布和圆整的工程刻度，是首版试用值。</p>
+<h3>一格对应一套键盘参数</h3><p>每格定义工具栏高度、键盘区高度、左右内缩和底部抬高，统一使用毫米。左右内缩根据底边和可用键宽设置，三项垂直尺寸根据竖边和输入区剩余空间设置。以旧规则的手机横屏工具栏 6.94 mm、键盘区 34.21 mm 为低竖边格的试测起点。各格最终数值需要结合键宽、遮挡和真机试打确定。</p><p>运行时可用输入窗口的实际宽高映射到同一坐标系。分屏、系统安全区、铰链和非矩形屏幕需要按实际可用区域校验。</p></section>
+<section class="panel section"><details><summary id="excluded-title">未坐标化的屏幕</summary><p class="help">保留设备库中的缺失规格和圆形屏幕，供补录核对。</p><div class="table-scroll device-rows"><table class="data-table"><thead><tr><th>机型</th><th>屏幕</th><th>原因</th></tr></thead><tbody id="excluded"></tbody></table></div></details></section>
+<footer id="provenance"></footer>
+</main>
+<script id="device-data" type="application/json">__DEVICE_DATA__</script>
+<script>
+const get = id => document.getElementById(id);
+const catalog = JSON.parse(get('device-data').textContent);
+const recommended = [55,85,115,140,170,215];
+let xCuts = [...recommended], yCuts = [...recommended];
+const states = [], excluded = [];
+function screenSize(screen) {
+  const {wpx,hpx,diagonal,ppiKind,ppi} = screen;
+  if (!(wpx > 0 && hpx > 0) || screen.shape === 'circle') return null;
+  const density = (['官方','公开'].includes(ppiKind) && ppi) ||
+    (diagonal > 0 && Math.hypot(wpx,hpx)/diagonal) || ppi;
+  if (!(density > 0)) return null;
+  return [Math.min(wpx,hpx)*25.4/density,Math.max(wpx,hpx)*25.4/density];
+}
+for (const device of catalog.devices) {
+  const shape = device.foldCategory || ({直板:'直板手机',横折:'横折叠',三折:'三折叠',竖折:'竖折叠',外折:'外折叠'}[device.form]) || device.type;
+  for (const screen of device.screens) {
+    const name = (device.model.startsWith(device.brand + ' ') ? device.model : device.brand + ' ' + device.model);
+    const size = screenSize(screen);
+    if (!size) {
+      excluded.push([name,screen.name,screen.shape === 'circle' ? '圆形屏幕' : '缺少可换算尺寸']);
+      continue;
+    }
+    const [short,long] = size;
+    const base = {id:device.id,name,shape,screen:screen.name};
+    states.push({...base,orientation:'竖屏',x:short,y:long},{...base,orientation:'横屏',x:long,y:short});
+  }
+}
+function bin(value,cuts) { const index = cuts.findIndex(cut => value < cut); return index < 0 ? cuts.length : index; }
+function range(cuts,index) { return index === 0 ? '<' + cuts[0] : index === cuts.length ? '≥' + cuts.at(-1) : cuts[index-1] + '–<' + cuts[index]; }
+function create(tag,text) { const element = document.createElement(tag); if (text !== undefined) element.textContent = text; return element; }
+function tableRow(values) { const row=create('tr'); row.append(...values.map(value=>create('td',value))); return row; }
+const listed = new Set(states.map(state=>state.id)).size;
+get('counts').append(...[
+  [catalog.devices.length,'款盘点设备'],[listed,'款可定位'],[states.length/2,'块矩形屏幕'],[states.length,'个横竖屏状态']
+].map(([n,label])=>{ const span=create('span'); span.append(create('b',n),' '+label);return span; }));
+get('shape').append(...[...new Set(states.map(state=>state.shape))].sort().map(shape=>new Option(shape,shape)));
+get('excluded-title').textContent += ' · ' + excluded.length + ' 块';
+get('excluded').append(...excluded.map(tableRow));
+get('provenance').textContent = '数据来源 Device Atlas（核查截止 ' + catalog.asOf + '）。优先用公开 PPI，其他记录由分辨率和对角线推算，缺少对角线时使用设备库已有 PPI。竖屏定义为短向作底边，横屏交换两轴。按未四舍五入的毫米值入格。每块矩形屏幕生成两个方向，即使两方向落入同一格也分别计数。设备数为库内记录数，未按销量加权。';
+const baselineCount = (x,y) => states.filter(row=>bin(row.x,recommended)===x&&bin(row.y,recommended)===y).length;
+for (const [id,x,y] of [['phone-count',1,4],['fold-count',3,4],['low-count',4,1],['high-count',4,6]]) {
+  get(id).textContent = baselineCount(x,y);
+}
+get('edge-counts').textContent = recommended.map(cut => states.filter(row=>row.orientation==='竖屏')
+  .reduce((n,row)=>n+Number(Math.abs(row.x-cut)<=2)+Number(Math.abs(row.y-cut)<=2),0)).join('、');
+let current = [4,1];
+let filtered = [];
+let cells = new Map();
+const key = (x,y) => x + ',' + y;
+function chooseCell(x,y) {
+  current = [x,y];
+  const rows = cells.get(key(x,y)) || [];
+  get('cell-label').textContent = range(xCuts,x) + ' × ' + range(yCuts,y) + ' mm';
+  get('cell-count').textContent = rows.length + ' 个屏幕状态 · ' + new Set(rows.map(row=>row.id)).size + ' 款设备';
+  const totals = new Map();
+  rows.forEach(row=>totals.set(row.shape,(totals.get(row.shape)||0)+1));
+  get('cell-mix').textContent = [...totals].sort((a,b)=>b[1]-a[1]).map(([shape,n])=>shape+' '+n).join(' · ');
+  const detail=get('devices');
+  detail.replaceChildren(...rows.map(row=>tableRow([row.name,row.shape+' / '+row.screen,row.orientation,row.x.toFixed(2)+' × '+row.y.toFixed(2)])));
+  if (!rows.length) { const empty=tableRow(['当前筛选下此格无设备']);empty.firstElementChild.colSpan=4;detail.append(empty); }
+  detail.parentElement.parentElement.scrollTop=0;
+  get('matrix').querySelectorAll('button').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.cell===key(x,y))));
+}
+
+function render() {
+  const query=get('search').value.trim().toLowerCase();
+  const shape=get('shape').value,orientation=get('orientation').value;
+  filtered=states.filter(row=>(!shape||shape===row.shape)&&(!orientation||orientation===row.orientation)&&
+    (row.name+' '+row.screen).toLowerCase().includes(query));
+  cells=new Map();
+  for(const row of filtered){
+    const cell=key(bin(row.x,xCuts),bin(row.y,yCuts));
+    if(!cells.has(cell))cells.set(cell,[]);
+    cells.get(cell).push(row);
+  }
+  const counts=[...cells.values()].map(rows=>rows.length);
+  const max=Math.max(1,...counts);
+  const table=get('matrix');
+  const head=create('thead'), labels=create('tr');
+  labels.append(create('th','竖边 / 底边'),...Array.from({length:xCuts.length+1},(_,x)=>create('th',range(xCuts,x))));
+  head.append(labels);
+  const body=create('tbody');
+  for(let y=yCuts.length;y>=0;y--){
+    const line=create('tr');line.append(create('th',range(yCuts,y)));
+    for(let x=0;x<=xCuts.length;x++){
+      const n=cells.get(key(x,y))?.length||0, td=create('td'), button=create('button',n||'–');
+      button.type='button';button.dataset.cell=key(x,y);
+      button.setAttribute('aria-label',range(xCuts,x)+' × '+range(yCuts,y)+' mm，'+n+' 个状态');
+      if(n)button.style.setProperty('--cell','hsl(167 43% '+(92-24*Math.sqrt(n/max))+'%)');
+      button.onclick=()=>chooseCell(x,y);td.append(button);line.append(td);
+    }
+    body.append(line);
+  }
+  table.replaceChildren(head,body);
+  if (!cells.has(key(...current)) && cells.size) current=[...cells].sort((a,b)=>b[1].length-a[1].length)[0][0].split(',').map(Number);
+  current=[Math.min(current[0],xCuts.length),Math.min(current[1],yCuts.length)];
+  chooseCell(...current);
+  drawScatter();
+}
+function drawScatter(){
+  const canvas=get('scatter'), context=canvas.getContext('2d');
+  if (!context) return;
+  const width=canvas.clientWidth,height=canvas.clientHeight,dpr=window.devicePixelRatio||1;
+  canvas.width=width*dpr;canvas.height=height*dpr;context.scale(dpr,dpr);
+  const max=Math.ceil(Math.max(...states.map(row=>Math.max(row.x,row.y)),...xCuts,...yCuts)/25)*25;
+  const size=Math.max(1,Math.min(width-65,height-54));
+  const left=(width-size)/2,bottom=height-32;
+  const px=value=>left+value*size/max,py=value=>bottom-value*size/max;
+  context.fillStyle='#f2f7f7';context.fillRect(left,bottom-size,size,size);
+  context.setLineDash([4,4]);context.strokeStyle='#749b9f';
+  for(const x of xCuts){context.beginPath();context.moveTo(px(x),bottom);context.lineTo(px(x),bottom-size);context.stroke();}
+  for(const y of yCuts){context.beginPath();context.moveTo(left,py(y));context.lineTo(left+size,py(y));context.stroke();}
+  context.setLineDash([]);context.fillStyle='#08756855';
+  for(const row of filtered){context.beginPath();context.arc(px(row.x),py(row.y),2.4,0,Math.PI*2);context.fill();}
+  context.fillStyle='#365660';context.font='11px system-ui';context.textAlign='center';
+  for(const v of [0,...xCuts,max])context.fillText(v,px(v),bottom+15);
+  context.textAlign='right';for(const v of [0,...yCuts,max])context.fillText(v,left-5,py(v)+4);
+  context.textAlign='center';context.fillText('底边（mm）',left+size/2,height-2);
+}
+const readCuts = value => value.trim().split(/[\s,，、]+/).filter(Boolean).map(Number);
+function validCuts(cuts){return cuts.length>=1&&cuts.length<=9&&cuts.every((value,i)=>Number.isFinite(value)&&value>0&&value<=400&&(!i||value>cuts[i-1]));}
+get('cuts').onsubmit=event=>{
+  event.preventDefault();
+  const x=readCuts(get('xcuts').value),y=readCuts(get('ycuts').value);
+  if(!validCuts(x)||!validCuts(y)){get('cut-status').textContent='每轴请输入 1–9 个严格递增的断点，范围为 0 至 400 mm。';return;}
+  xCuts=x;yCuts=y;get('cut-status').textContent='已重算所有屏幕状态。';render();
+};
+get('reset').onclick=()=>{
+  get('xcuts').value=get('ycuts').value=recommended.join(', ');
+  xCuts=[...recommended];yCuts=[...recommended];get('cut-status').textContent='已恢复推荐断点。';render();
+};
+['shape','orientation','search'].forEach(id=>get(id).addEventListener('input',render));
+window.addEventListener('resize',drawScatter);
+render();
+</script>
+</body>
+</html>

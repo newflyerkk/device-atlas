@@ -144,6 +144,7 @@ assert template.count('__DEVICE_DATA__')==1
 # Both pages consume the same generated catalog.
 keyboard_page=(root/'keyboard-adaptation.html').read_text().replace('__KEYBOARD_CATALOG__',encoded)
 (output/'keyboard-adaptation.html').write_text(keyboard_page)
+(output/'device-map.html').write_text((root/'device-map.html').read_text().replace('__DEVICE_DATA__',encoded))
 (root/'data.json').write_text(json.dumps(data,ensure_ascii=False,indent=2))
 scripts=re.findall(r'<script>([\s\S]*?)</script>',template)
 (root/'app-check.js').write_text('\n'.join(scripts))
