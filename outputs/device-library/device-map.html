@@ -6,6 +6,7 @@
 <style>
 :root{font:15px/1.6 system-ui,"PingFang SC",sans-serif;color:#182e39;background:#f3f7f7;--line:#d0dfe1;--ink:#123b47;--muted:#46646e;--accent:#087568}
 *{box-sizing:border-box}body{margin:0}header{background:white;border-bottom:1px solid var(--line)}nav,main{margin:auto;max-width:1440px;padding:0 clamp(14px,4vw,52px)}nav{display:flex;gap:16px;align-items:center;min-height:60px;flex-wrap:wrap}a{color:#075c64;text-underline-offset:4px}h1,h2,h3,p{margin:0}h1{font-size:clamp(32px,5vw,54px);letter-spacing:-.04em;line-height:1.16}h2{font-size:22px}.intro{padding:30px 0 22px}.intro p{color:var(--muted);margin-top:10px;max-width:920px}.counts{display:flex;gap:12px 24px;flex-wrap:wrap;margin-top:14px;font-size:14px}.counts b{color:var(--accent)}.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:16px;min-width:0}.layout{position:relative}.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:12px}.controls label{display:grid;gap:4px;color:var(--muted);font-size:12px}.controls input{width:min(100%,195px)}button,input,select{font:inherit;border:1px solid #b9ced1;border-radius:7px;padding:6px 9px;min-height:36px;color:inherit;background:#fff}button{cursor:pointer}button:hover{background:#e6f4ef}button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.chart-scroll,.table-scroll{overflow:auto}.matrix{border-spacing:3px;table-layout:fixed;min-width:660px;width:100%;text-align:center}.matrix th{font-size:12px;color:var(--muted);white-space:nowrap}.matrix th:first-child{width:72px}.matrix td{padding:0;height:1px}.matrix-cell{display:flex;flex-direction:column;gap:4px;width:100%;height:100%;min-height:66px;padding:5px;border-radius:8px;background:var(--cell,#f4f7f7)}.matrix button{width:100%;min-height:30px;border:0;background:transparent;padding:4px;font-variant-numeric:tabular-nums}.matrix button:hover{background:#ffffff70}.matrix-total{display:grid;place-items:center;flex:none;border-bottom:1px solid #204e4d26!important;border-radius:5px;text-align:center;line-height:1.2;font-weight:700}.matrix-mix{display:grid;gap:2px}.matrix-shape{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:baseline;gap:4px;text-align:left;font-size:clamp(11px,1vw,13px);line-height:1.35;font-weight:500}.matrix-shape-name{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}.matrix-icons{display:inline-flex;gap:2px;flex:none}.matrix-icons .device-type-icon{display:inline-grid;place-items:center;width:16px;height:16px;border:1px solid #52768055;border-radius:4px;background:#edf5f6;color:#345f6e}.matrix-icons .device-type-icon svg{width:14px;height:14px}.matrix-icons .type-tablet{background:#eceef8;color:#4a6092}.matrix-shape b{font-weight:700}.matrix-mode{font-size:10px;color:#264e55;overflow-wrap:anywhere}.matrix button[aria-expanded=true]{outline:2px solid #065c63;outline-offset:-2px}.detail-flyout{position:fixed;z-index:5;width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 90px);overflow:auto;box-shadow:0 14px 48px #173c4b40}.detail-flyout[hidden]{display:none}.detail-flyout .device-rows{max-height:min(485px,calc(100dvh - 258px))}.details-head{position:relative;padding-right:37px}.detail-close{position:absolute;top:0;right:0;min-height:34px;min-width:34px;padding:1px 8px;font-size:18px}.axis{font-weight:700;font-size:12px;color:var(--muted)}.x{text-align:center}.help{font-size:12px;color:var(--muted);margin-top:6px}.details-head{min-height:74px}#cell-label{margin-bottom:4px}.data-table{border-collapse:collapse;width:100%;text-align:left;font-size:13px}.data-table th,.data-table td{padding:8px;border-bottom:1px solid var(--line)}.data-table th{background:#edf4f4;position:sticky;top:0;white-space:nowrap}.device-rows{max-height:485px}.data-table td:last-child{white-space:nowrap}.section{margin:17px 0}.section h2{margin-bottom:8px}.section li,.section p{margin-block:6px}.cut-control{display:flex;flex-wrap:wrap;align-items:end;gap:8px}.cut-control input{width:210px}.cut-control label{display:grid;gap:3px;font-size:12px;color:var(--muted)}#cut-status{min-height:1.5em}.strip{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.strip p{font-size:13px}.scatter{display:block;width:100%;height:400px}.empty{padding:14px;color:var(--muted)}footer{margin:20px 0 35px;color:var(--muted);font-size:12px}@media(max-width:875px){.strip{grid-template-columns:1fr}.device-rows{max-height:360px}}
+.brand-filters{display:flex;flex-wrap:wrap;gap:5px;margin:9px 0;max-height:112px;overflow:auto;padding:3px}.brand-filters[hidden]{display:none}.brand-filters button{min-height:30px;padding:3px 7px;font-size:12px;white-space:nowrap}.brand-filters button[aria-pressed=true]{background:#075c64;border-color:#075c64;color:white}
 </style>
 </head>
 <body>
@@ -24,7 +25,7 @@
 <div class="chart-scroll" id="matrix-scroll" tabindex="0" aria-label="二维分档矩阵"><table class="matrix" id="matrix"></table></div>
 <p class="axis x">屏幕底边（mm） →</p><p class="help">大数字为屏幕状态数，颜色随状态数加深。各形态的小数字为格内去重机型数。每种设备形态后列出对应屏幕和方向。点击总数查看该档位全部设备，点击类型行仅查看该类型。每段包含下限。</p>
 </section>
-<section class="panel detail-flyout" id="cell-details" aria-labelledby="cell-label" hidden><div class="details-head"><h2 id="cell-label" tabindex="-1">格内设备</h2><button type="button" id="close-cell" class="detail-close" aria-label="关闭设备明细">×</button><p class="help" id="cell-count" aria-live="polite"></p><p class="help" id="cell-mix"></p></div>
+<section class="panel detail-flyout" id="cell-details" aria-labelledby="cell-label" hidden><div class="details-head"><h2 id="cell-label" tabindex="-1">格内设备</h2><button type="button" id="close-cell" class="detail-close" aria-label="关闭设备明细">×</button><p class="help" id="cell-count" aria-live="polite"></p><p class="help" id="cell-mix"></p></div><div class="brand-filters" id="cell-brands" role="group" aria-label="按品牌筛选"></div>
 <div class="table-scroll device-rows" tabindex="0" aria-label="格内机型列表"><table class="data-table"><thead><tr><th>品牌与机型</th><th>形态 / 屏幕</th><th>方向</th><th>底边 × 竖边（mm）</th></tr></thead><tbody id="devices"></tbody></table></div></section>
 </div>
 <section class="panel section"><h2>试改断点</h2><p>推荐起点为两轴各用 55、85、115、140、170、215 mm。底边和竖边可独立调整，尚未占用的格保留供后续机型进入。</p>
@@ -183,18 +184,48 @@ function positionDetails() {
 window.addEventListener('scroll',positionDetails,true);
 window.addEventListener('resize',positionDetails);
 
-function chooseCell(x,y,button,shape) {
-  activeCell = button;
-  get('cell-details').hidden=false;
-  const all = cells.get(key(x,y)) || [];
-  const rows = shape ? all.filter(row=>row.shape===shape) : all;
-  get('cell-label').textContent = range(xCuts,x) + ' × ' + range(yCuts,y) + ' mm' + (shape ? ' · '+shape : '');
+function renderDetailRows(rows) {
   get('cell-count').textContent = rows.length + ' 个屏幕状态 · ' + new Set(rows.map(row=>row.id)).size + ' 款设备';
   get('cell-mix').textContent = shapeSummary(countModelsByShape(rows));
   const detail=get('devices');
   detail.replaceChildren(...rows.map(row=>tableRow([row.name,row.shape+' / '+row.screen,row.orientation,row.x.toFixed(2)+' × '+row.y.toFixed(2)])));
   if (!rows.length) { const empty=tableRow(['当前筛选下此格无设备']);empty.firstElementChild.colSpan=4;detail.append(empty); }
   detail.parentElement.parentElement.scrollTop=0;
+}
+function renderBrandFilters(rows) {
+  const groups=new Map();
+  for(const row of rows){
+    const brand=row.device.brand;
+    if(!groups.has(brand))groups.set(brand,[]);
+    groups.get(brand).push(row);
+  }
+  const modelCount=items=>new Set(items.map(row=>row.id)).size;
+  const choices=[['全部品牌',rows],...[...groups].sort((a,b)=>
+    modelCount(b[1])-modelCount(a[1])||a[0].localeCompare(b[0],'zh-CN'))];
+  const container=get('cell-brands');
+  container.hidden=!groups.size;
+  const buttons=choices.map(([label,items],index)=>{
+    const button=create('button',label+' '+modelCount(items));
+    button.type='button';
+    button.setAttribute('aria-pressed',String(index===0));
+    button.onclick=()=>{
+      buttons.forEach(entry=>entry.setAttribute('aria-pressed',String(entry===button)));
+      renderDetailRows(items);
+      positionDetails();
+    };
+    return button;
+  });
+  container.replaceChildren(...(groups.size?buttons:[]));
+  renderDetailRows(rows);
+}
+
+function chooseCell(x,y,button,shape) {
+  activeCell = button;
+  get('cell-details').hidden=false;
+  const all = cells.get(key(x,y)) || [];
+  const rows = shape ? all.filter(row=>row.shape===shape) : all;
+  get('cell-label').textContent = range(xCuts,x) + ' × ' + range(yCuts,y) + ' mm' + (shape ? ' · '+shape : '');
+  renderBrandFilters(rows);
   get('matrix').querySelectorAll('button').forEach(button=>button.setAttribute('aria-expanded',String(button===activeCell)));
   positionDetails();
 }
