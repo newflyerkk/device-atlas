@@ -40,14 +40,14 @@
 <section class="panel detail-flyout" id="cell-details" aria-labelledby="cell-label" hidden><div class="details-head"><h2 id="cell-label" tabindex="-1">格内设备</h2><button type="button" id="close-cell" class="detail-close" aria-label="关闭设备明细">×</button><p class="help" id="cell-count" aria-live="polite"></p><p class="help" id="cell-mix"></p></div><div class="brand-filters" id="cell-brands" role="group" aria-label="按品牌筛选"></div>
 <div class="table-scroll device-rows" tabindex="0" aria-label="格内机型列表"><table class="data-table"><thead><tr><th>品牌与机型</th><th>形态 / 屏幕</th><th>方向</th><th>底边 × 竖边（mm）</th></tr></thead><tbody id="devices"></tbody></table></div></section>
 </div>
-<section class="panel section"><h2>试改断点</h2><p>推荐起点为两轴各用 55、85、115、140、170、215 mm。底边和竖边可独立调整，尚未占用的格保留供后续机型进入。</p>
-<form class="cut-control" id="cuts"><label>底边断点（mm）<input id="xcuts" value="55, 85, 115, 140, 170, 215" required></label><label>竖边断点（mm）<input id="ycuts" value="55, 85, 115, 140, 170, 215" required></label><button type="submit">应用断点</button><button type="button" id="reset">恢复推荐断点</button></form><p id="cut-status" class="help" role="status"></p></section>
+<section class="panel section"><h2>试改断点</h2><p>推荐起点为两轴各用 55、68、85、115、140、170、215 mm。底边和竖边可独立调整，尚未占用的格保留供后续机型进入。</p>
+<form class="cut-control" id="cuts"><label>底边断点（mm）<input id="xcuts" value="55, 68, 85, 115, 140, 170, 215" required></label><label>竖边断点（mm）<input id="ycuts" value="55, 68, 85, 115, 140, 170, 215" required></label><button type="submit">应用断点</button><button type="button" id="reset">恢复推荐断点</button></form><p id="cut-status" class="help" role="status"></p></section>
 <section class="panel section"><h2>屏幕状态散点</h2><p class="help">按毫米等距绘制。每个点是一种屏幕方向，重合点会叠加。散点响应上方筛选和断点设置。</p><canvas id="scatter" class="scatter" role="img" aria-label="屏幕物理底边和竖边散点图，明细见上方分档矩阵"></canvas></section>
 <section class="panel section"><h2>为什么这样分</h2>
 <div class="strip">
-<div><h3>紧凑屏与手机</h3><p>55 mm 单列紧凑屏，85 mm 在主流手机短向尺寸与较宽屏之间留出过渡。55–85 × 140–170 mm 与它的横屏对称格各有 <b id="phone-count"></b> 个状态。</p></div>
+<div><h3>紧凑屏与手机</h3><p>底边 68 mm 将原 55–<85 mm 档拆成两档。竖边 140–<170 mm 时，底边 55–<68 mm 有 <b id="phone-narrow"></b> 个状态，68–<85 mm 有 <b id="phone-regular"></b> 个状态。</p></div>
 <div><h3>折叠屏过渡</h3><p>115 和 140 mm 切出折叠展开屏的中间区间。底边 115–140、竖边 140–170 mm 的格有 <b id="fold-count"></b> 个状态。落在同一格的机型共用同一套键盘默认值。</p></div>
-<div><h3>同宽时看高度</h3><p>底边 140–170 mm 时，竖边 55–85 mm 的格有 <b id="low-count"></b> 个状态，竖边 ≥215 mm 的格有 <b id="high-count"></b> 个状态。170 mm 切出多数平板长边，215 mm 区分更高的内容空间。</p></div>
+<div><h3>同宽时看高度</h3><p>底边 140–170 mm 时，竖边 55–<68 mm 和 68–<85 mm 的格分别有 <b id="low-count"></b> 和 <b id="regular-count"></b> 个状态，竖边 ≥215 mm 的格有 <b id="high-count"></b> 个状态。170 mm 切出多数平板长边，215 mm 区分更高的内容空间。</p></div>
 </div>
 <p>各断点 ±2 mm 内的尺寸记录依次为 <b id="edge-counts"></b> 条。断点基于设备库分布和圆整的工程刻度，是首版试用值。</p>
 <h3>一格对应一套键盘参数</h3><p>每格定义工具栏高度、键盘区高度、左右内缩和底部抬高，统一使用毫米。左右内缩根据底边和可用键宽设置，三项垂直尺寸根据竖边和输入区剩余空间设置。以旧规则的手机横屏工具栏 6.94 mm、键盘区 34.21 mm 为低竖边格的试测起点。各格最终数值需要结合键宽、遮挡和真机试打确定。</p><p>运行时可用输入窗口的实际宽高映射到同一坐标系。分屏、系统安全区、铰链和非矩形屏幕需要按实际可用区域校验。</p></section>
@@ -59,7 +59,7 @@
 __DEVICE_ICONS__
 const get = id => document.getElementById(id);
 const catalog = JSON.parse(get('device-data').textContent);
-const recommended = [55,85,115,140,170,215];
+const recommended = [55,68,85,115,140,170,215];
 let xCuts = [...recommended], yCuts = [...recommended];
 const states = [], excluded = [];
 function screenSize(screen) {
@@ -97,8 +97,8 @@ get('excluded-title').textContent += ' · ' + excluded.length + ' 块';
 get('excluded').append(...excluded.map(tableRow));
 get('provenance').textContent = '数据来源 Device Atlas（核查截止 ' + catalog.asOf + '）。优先用公开 PPI，其他记录由分辨率和对角线推算，缺少对角线时使用设备库已有 PPI。竖屏定义为短向作底边，横屏交换两轴。按未四舍五入的毫米值入格。每块矩形屏幕生成两个方向，即使两方向落入同一格也分别计数。设备数为库内记录数，未按销量加权。';
 const baselineCount = (x,y) => states.filter(row=>bin(row.x,recommended)===x&&bin(row.y,recommended)===y).length;
-for (const [id,x,y] of [['phone-count',1,4],['fold-count',3,4],['low-count',4,1],['high-count',4,6]]) {
-  get(id).textContent = baselineCount(x,y);
+for (const [id,x,y] of [['phone-narrow',55,140],['phone-regular',68,140],['fold-count',115,140],['low-count',140,55],['regular-count',140,68],['high-count',140,215]]) {
+  get(id).textContent = baselineCount(bin(x,recommended),bin(y,recommended));
 }
 get('edge-counts').textContent = recommended.map(cut => states.filter(row=>row.orientation==='竖屏')
   .reduce((n,row)=>n+Number(Math.abs(row.x-cut)<=2)+Number(Math.abs(row.y-cut)<=2),0)).join('、');
