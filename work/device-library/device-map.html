@@ -5,7 +5,7 @@
 <title>屏幕尺寸地图 · Device Atlas</title>
 <style>
 :root{font:15px/1.6 system-ui,"PingFang SC",sans-serif;color:#182e39;background:#f3f7f7;--line:#d0dfe1;--ink:#123b47;--muted:#46646e;--accent:#087568}
-*{box-sizing:border-box}body{margin:0}header{background:white;border-bottom:1px solid var(--line)}nav,main{margin:auto;max-width:1440px;padding:0 clamp(14px,4vw,52px)}nav{display:flex;gap:16px;align-items:center;min-height:60px;flex-wrap:wrap}a{color:#075c64;text-underline-offset:4px}h1,h2,h3,p{margin:0}h1{font-size:clamp(32px,5vw,54px);letter-spacing:-.04em;line-height:1.16}h2{font-size:22px}.intro{padding:30px 0 22px}.intro p{color:var(--muted);margin-top:10px;max-width:920px}.counts{display:flex;gap:12px 24px;flex-wrap:wrap;margin-top:14px;font-size:14px}.counts b{color:var(--accent)}.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:16px;min-width:0}.layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(310px,1fr);gap:14px}.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:12px}.controls label{display:grid;gap:4px;color:var(--muted);font-size:12px}.controls input{width:min(100%,195px)}button,input,select{font:inherit;border:1px solid #b9ced1;border-radius:7px;padding:6px 9px;min-height:36px;color:inherit;background:#fff}button{cursor:pointer}button:hover{background:#e6f4ef}button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.chart-scroll,.table-scroll{overflow:auto}.matrix{border-spacing:3px;table-layout:fixed;min-width:490px;width:100%;text-align:center}.matrix th{font-size:11px;color:var(--muted);white-space:nowrap}.matrix th:first-child{width:72px}.matrix td{padding:0;height:1px}.matrix button{display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:3px;width:100%;height:100%;min-height:45px;padding:5px 3px;border-color:transparent;font-variant-numeric:tabular-nums;font-weight:700;background:var(--cell,#f4f7f7)}.matrix-total{display:block;text-align:center;line-height:1.2}.matrix-mix{display:grid;gap:2px;margin-top:2px}.matrix-shape{display:flex;justify-content:space-between;gap:2px;font-size:10px;line-height:1.25;white-space:nowrap;font-weight:500}.matrix-shape b{font-weight:700}.matrix button[aria-pressed=true]{outline:2px solid #065c63;outline-offset:-2px}.axis{font-weight:700;font-size:12px;color:var(--muted)}.x{text-align:center}.help{font-size:12px;color:var(--muted);margin-top:6px}.details-head{min-height:74px}#cell-label{margin-bottom:4px}.data-table{border-collapse:collapse;width:100%;text-align:left;font-size:13px}.data-table th,.data-table td{padding:8px;border-bottom:1px solid var(--line)}.data-table th{background:#edf4f4;position:sticky;top:0;white-space:nowrap}.device-rows{max-height:485px}.data-table td:last-child{white-space:nowrap}.section{margin:17px 0}.section h2{margin-bottom:8px}.section li,.section p{margin-block:6px}.cut-control{display:flex;flex-wrap:wrap;align-items:end;gap:8px}.cut-control input{width:210px}.cut-control label{display:grid;gap:3px;font-size:12px;color:var(--muted)}#cut-status{min-height:1.5em}.strip{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.strip p{font-size:13px}.scatter{display:block;width:100%;height:400px}.empty{padding:14px;color:var(--muted)}footer{margin:20px 0 35px;color:var(--muted);font-size:12px}@media(max-width:875px){.layout,.strip{grid-template-columns:1fr}.device-rows{max-height:360px}}
+*{box-sizing:border-box}body{margin:0}header{background:white;border-bottom:1px solid var(--line)}nav,main{margin:auto;max-width:1440px;padding:0 clamp(14px,4vw,52px)}nav{display:flex;gap:16px;align-items:center;min-height:60px;flex-wrap:wrap}a{color:#075c64;text-underline-offset:4px}h1,h2,h3,p{margin:0}h1{font-size:clamp(32px,5vw,54px);letter-spacing:-.04em;line-height:1.16}h2{font-size:22px}.intro{padding:30px 0 22px}.intro p{color:var(--muted);margin-top:10px;max-width:920px}.counts{display:flex;gap:12px 24px;flex-wrap:wrap;margin-top:14px;font-size:14px}.counts b{color:var(--accent)}.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:16px;min-width:0}.layout{position:relative}.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:12px}.controls label{display:grid;gap:4px;color:var(--muted);font-size:12px}.controls input{width:min(100%,195px)}button,input,select{font:inherit;border:1px solid #b9ced1;border-radius:7px;padding:6px 9px;min-height:36px;color:inherit;background:#fff}button{cursor:pointer}button:hover{background:#e6f4ef}button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.chart-scroll,.table-scroll{overflow:auto}.matrix{border-spacing:3px;table-layout:fixed;min-width:660px;width:100%;text-align:center}.matrix th{font-size:12px;color:var(--muted);white-space:nowrap}.matrix th:first-child{width:72px}.matrix td{padding:0;height:1px}.matrix button{display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:4px;width:100%;height:100%;min-height:66px;padding:8px 7px;border-color:transparent;font-variant-numeric:tabular-nums;font-weight:700;background:var(--cell,#f4f7f7)}.matrix-total{display:block;text-align:center;line-height:1.2}.matrix-mix{display:grid;gap:2px;margin-top:2px}.matrix-shape{display:flex;justify-content:space-between;gap:3px;font-size:clamp(11px,1vw,13px);line-height:1.35;white-space:nowrap;font-weight:500}.matrix-shape b{font-weight:700}.matrix button[aria-expanded=true]{outline:2px solid #065c63;outline-offset:-2px}.matrix-screen-modes{display:grid;gap:3px;margin-top:3px;padding-top:4px;border-top:1px solid #204e4d33;text-align:left;font-size:11px;line-height:1.35;font-weight:500}.matrix-screen-mode{display:block;overflow-wrap:anywhere}.matrix-screen-mode b{font-weight:700}.detail-flyout{position:fixed;z-index:5;top:clamp(12px,8vh,72px);right:clamp(12px,4vw,52px);width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 90px);overflow:auto;box-shadow:0 14px 48px #173c4b40}.detail-flyout[hidden]{display:none}.detail-flyout .device-rows{max-height:min(485px,calc(100dvh - 258px))}.details-head{position:relative;padding-right:37px}.detail-close{position:absolute;top:0;right:0;min-height:34px;min-width:34px;padding:1px 8px;font-size:18px}.axis{font-weight:700;font-size:12px;color:var(--muted)}.x{text-align:center}.help{font-size:12px;color:var(--muted);margin-top:6px}.details-head{min-height:74px}#cell-label{margin-bottom:4px}.data-table{border-collapse:collapse;width:100%;text-align:left;font-size:13px}.data-table th,.data-table td{padding:8px;border-bottom:1px solid var(--line)}.data-table th{background:#edf4f4;position:sticky;top:0;white-space:nowrap}.device-rows{max-height:485px}.data-table td:last-child{white-space:nowrap}.section{margin:17px 0}.section h2{margin-bottom:8px}.section li,.section p{margin-block:6px}.cut-control{display:flex;flex-wrap:wrap;align-items:end;gap:8px}.cut-control input{width:210px}.cut-control label{display:grid;gap:3px;font-size:12px;color:var(--muted)}#cut-status{min-height:1.5em}.strip{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.strip p{font-size:13px}.scatter{display:block;width:100%;height:400px}.empty{padding:14px;color:var(--muted)}footer{margin:20px 0 35px;color:var(--muted);font-size:12px}@media(max-width:875px){.strip{grid-template-columns:1fr}.device-rows{max-height:360px}}
 </style>
 </head>
 <body>
@@ -22,9 +22,9 @@
 </div>
 <p class="axis">↑ 屏幕竖边（mm）</p>
 <div class="chart-scroll" tabindex="0" aria-label="二维分档矩阵"><table class="matrix" id="matrix"></table></div>
-<p class="axis x">屏幕底边（mm） →</p><p class="help">大数字为屏幕状态数，颜色随状态数加深。各形态的小数字为格内去重机型数。点击格子可查看明细。每段包含下限。</p>
+<p class="axis x">屏幕底边（mm） →</p><p class="help">大数字为屏幕状态数，颜色随状态数加深。各形态的小数字为格内去重机型数。格内同时列出横竖屏及对应的屏幕形态。悬停或点击格子可在右侧查看明细。每段包含下限。</p>
 </section>
-<section class="panel" aria-labelledby="cell-label"><div class="details-head"><h2 id="cell-label">格内设备</h2><p class="help" id="cell-count" aria-live="polite"></p><p class="help" id="cell-mix"></p></div>
+<section class="panel detail-flyout" id="cell-details" aria-labelledby="cell-label" hidden><div class="details-head"><h2 id="cell-label" tabindex="-1">格内设备</h2><button type="button" id="close-cell" class="detail-close" aria-label="关闭设备明细">×</button><p class="help" id="cell-count" aria-live="polite"></p><p class="help" id="cell-mix"></p></div>
 <div class="table-scroll device-rows" tabindex="0" aria-label="格内机型列表"><table class="data-table"><thead><tr><th>品牌与机型</th><th>形态 / 屏幕</th><th>方向</th><th>底边 × 竖边（mm）</th></tr></thead><tbody id="devices"></tbody></table></div></section>
 </div>
 <section class="panel section"><h2>试改断点</h2><p>推荐起点为两轴各用 55、85、115、140、170、215 mm。底边和竖边可独立调整，尚未占用的格保留供后续机型进入。</p>
@@ -88,7 +88,7 @@ for (const [id,x,y] of [['phone-count',1,4],['fold-count',3,4],['low-count',4,1]
 }
 get('edge-counts').textContent = recommended.map(cut => states.filter(row=>row.orientation==='竖屏')
   .reduce((n,row)=>n+Number(Math.abs(row.x-cut)<=2)+Number(Math.abs(row.y-cut)<=2),0)).join('、');
-let current = [4,1];
+let activeCell = null;
 let filtered = [];
 let cells = new Map();
 const key = (x,y) => x + ',' + y;
@@ -106,8 +106,28 @@ function shapeSummary(counts) {
   return counts.map(([shape,n])=>shape+' '+n+' 款').join(' · ');
 }
 
-function chooseCell(x,y) {
-  current = [x,y];
+function screenModes(rows) {
+  return ['竖屏','横屏'].flatMap(orientation=>{
+    const screens=[...new Set(rows.filter(row=>row.orientation===orientation).map(row=>row.screen))];
+    return screens.length ? [[orientation,screens]] : [];
+  });
+}
+
+function closeDetails(restoreFocus = false) {
+  const previous=activeCell;
+  activeCell=null;
+  get('cell-details').hidden=true;
+  get('matrix').querySelectorAll('button').forEach(button=>button.setAttribute('aria-expanded','false'));
+  if(restoreFocus)previous?.focus();
+}
+get('close-cell').onclick=()=>closeDetails(true);
+document.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&!get('cell-details').hidden)closeDetails(true);
+});
+
+function chooseCell(x,y,button) {
+  activeCell = button;
+  get('cell-details').hidden=false;
   const rows = cells.get(key(x,y)) || [];
   get('cell-label').textContent = range(xCuts,x) + ' × ' + range(yCuts,y) + ' mm';
   get('cell-count').textContent = rows.length + ' 个屏幕状态 · ' + new Set(rows.map(row=>row.id)).size + ' 款设备';
@@ -116,7 +136,7 @@ function chooseCell(x,y) {
   detail.replaceChildren(...rows.map(row=>tableRow([row.name,row.shape+' / '+row.screen,row.orientation,row.x.toFixed(2)+' × '+row.y.toFixed(2)])));
   if (!rows.length) { const empty=tableRow(['当前筛选下此格无设备']);empty.firstElementChild.colSpan=4;detail.append(empty); }
   detail.parentElement.parentElement.scrollTop=0;
-  get('matrix').querySelectorAll('button').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.cell===key(x,y))));
+  get('matrix').querySelectorAll('button').forEach(button=>button.setAttribute('aria-expanded',String(button.dataset.cell===key(x,y))));
 }
 
 function render() {
@@ -133,6 +153,7 @@ function render() {
   const counts=[...cells.values()].map(rows=>rows.length);
   const max=Math.max(1,...counts);
   const table=get('matrix');
+  table.style.minWidth=Math.max(660,72+(xCuts.length+1)*85)+'px';
   const head=create('thead'), labels=create('tr');
   labels.append(create('th','竖边 / 底边'),...Array.from({length:xCuts.length+1},(_,x)=>create('th',range(xCuts,x))));
   head.append(labels);
@@ -153,19 +174,30 @@ function render() {
           label.append(create('span',shape),create('b',count));mix.append(label);
         }
         button.append(mix);
+        const modes=create('span');modes.className='matrix-screen-modes';
+        for(const [orientation,screens] of screenModes(rows)){
+          const mode=create('span');mode.className='matrix-screen-mode';
+          mode.append(create('b',orientation),' · '+screens.join('、'));modes.append(mode);
+        }
+        button.append(modes);
       }
       button.type='button';button.dataset.cell=key(x,y);
       button.setAttribute('aria-label',range(xCuts,x)+' × '+range(yCuts,y)+' mm，'+n+' 个状态'+
-        (counts.length ? '，'+shapeSummary(counts) : ''));
+        (counts.length ? '，'+shapeSummary(counts)+'，'+screenModes(rows).map(([direction,screens])=>direction+' '+screens.join('、')).join('，') : ''));
       if(n)button.style.setProperty('--cell','hsl(167 43% '+(92-24*Math.sqrt(n/max))+'%)');
-      button.onclick=()=>chooseCell(x,y);td.append(button);line.append(td);
+      button.setAttribute('aria-controls','cell-details');
+      button.setAttribute('aria-expanded','false');
+      button.onpointerenter=event=>{if(event.pointerType==='mouse'&&n)chooseCell(x,y,button);};
+      button.onclick=event=>{
+        chooseCell(x,y,button);
+        if(event?.detail===0)get('cell-label').focus();
+      };
+      td.append(button);line.append(td);
     }
     body.append(line);
   }
   table.replaceChildren(head,body);
-  if (!cells.has(key(...current)) && cells.size) current=[...cells].sort((a,b)=>b[1].length-a[1].length)[0][0].split(',').map(Number);
-  current=[Math.min(current[0],xCuts.length),Math.min(current[1],yCuts.length)];
-  chooseCell(...current);
+  closeDetails();
   drawScatter();
 }
 function drawScatter(){
