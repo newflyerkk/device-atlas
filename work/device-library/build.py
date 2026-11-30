@@ -141,6 +141,7 @@ template=template.replace('fmt(m.width-m.diagWidth,2)','phys(m.width-m.diagWidth
 template=template.replace("${esc(v)}</div>`).join('')}</div>${d.screens", "${esc(k.includes('机身')?bodyText(v):v)}</div>`).join('')}</div>${d.screens")
 assert template.count('__DEVICE_DATA__')==1
 (output/'index.html').write_text(template.replace('__DEVICE_DATA__',encoded))
+(output/'keyboard-adaptation.html').write_bytes(Path(__file__).with_name('keyboard-adaptation.html').read_bytes())
 (root/'data.json').write_text(json.dumps(data,ensure_ascii=False,indent=2))
 scripts=re.findall(r'<script>([\s\S]*?)</script>',template)
 (root/'app-check.js').write_text('\n'.join(scripts))
