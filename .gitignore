@@ -5,6 +5,7 @@ work/device-library/*
 !work/device-library/build.py
 !work/device-library/template.html
 !work/device-library/device-map.html
+!work/device-library/device-icons.js
 !work/device-library/workbench.css
 !work/device-library/workbench.js
 !work/device-library/test.mjs
