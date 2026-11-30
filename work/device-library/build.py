@@ -141,19 +141,8 @@ template=template.replace('fmt(m.width-m.diagWidth,2)','phys(m.width-m.diagWidth
 template=template.replace("${esc(v)}</div>`).join('')}</div>${d.screens", "${esc(k.includes('机身')?bodyText(v):v)}</div>`).join('')}</div>${d.screens")
 assert template.count('__DEVICE_DATA__')==1
 (output/'index.html').write_text(template.replace('__DEVICE_DATA__',encoded))
-# Use the catalog's screen geometry for the keyboard workbench picker.
-keyboard_screens=[]
-for device in devices:
- for index, screen in enumerate(device['screens']):
-  width, height = screen.get('wpx'), screen.get('hpx')
-  if not width or not height or screen.get('shape') == 'circle':
-   continue
-  ppi = screen.get('ppi') if screen.get('ppiKind') in ('官方','公开') else None
-  ppi = ppi or ((width**2 + height**2)**.5 / screen['diagonal'] if screen.get('diagonal') else screen.get('ppi'))
-  if ppi:
-   keyboard_screens.append({'id': f"{device['id']}:{index}", 'name': f"{device['brand']} {device['model']} · {screen['name']}", 'short': min(width,height)*25.4/ppi, 'ratio':max(width,height)/min(width,height)})
-keyboard_catalog=json.dumps(keyboard_screens,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')
-keyboard_page=(root/'keyboard-adaptation.html').read_text().replace('__KEYBOARD_CATALOG__',keyboard_catalog)
+# Both pages consume the same generated catalog.
+keyboard_page=(root/'keyboard-adaptation.html').read_text().replace('__KEYBOARD_CATALOG__',encoded)
 (output/'keyboard-adaptation.html').write_text(keyboard_page)
 (root/'data.json').write_text(json.dumps(data,ensure_ascii=False,indent=2))
 scripts=re.findall(r'<script>([\s\S]*?)</script>',template)

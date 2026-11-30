@@ -37,7 +37,7 @@ main,nav{max-width:1540px}.hero{padding-block:27px 22px}.hero h1{font-size:clamp
 .case{grid-row:span 8;position:relative;min-width:154px}
 #comparison{grid-template-rows:repeat(8,auto)}
 .tier-label{grid-row:1;min-height:26px;white-space:nowrap;color:#075d65;font-weight:700;font-size:12px}
-.case.tier-start:not(:first-child)::before{content:"";position:absolute;top:-8px;bottom:-8px;left:-12px;border-left:2px solid #578488;pointer-events:none}
+.case.tier-start:not(:first-child)::before{content:"";position:absolute;top:-8px;bottom:-8px;left:-12px;border-left:1px dashed #94adb3;pointer-events:none}
 .case.tier-start .tier-label{background:#d8ece9;border-radius:6px;padding:3px 6px}
 .height-values{width:100%;min-height:38px;text-align:left;background:#fff;border:1px solid #bcd1d6;border-radius:7px;padding:5px 7px;color:#24444e;font-size:11px;line-height:1.5}
 .height-values span{display:block}.height-values:hover{background:#e7f4f2}
@@ -51,32 +51,49 @@ main,nav{max-width:1540px}.hero{padding-block:27px 22px}.hero h1{font-size:clamp
 .ruler-space{overflow:auto;padding:12px 8px}#ruler{height:18px;border:2px solid #075d65;border-top:none;box-sizing:content-box;border-inline-width:0;position:relative}
 #ruler::before,#ruler::after{position:absolute;content:"";bottom:0;height:16px;border-left:2px solid #075d65}#ruler::before{left:0}#ruler::after{left:100%}
 #edit-error{color:#922a21;font-size:13px}
+
+.comparison{margin-top:22px}.bench-layout{display:grid;grid-template-columns:228px minmax(0,1fr);min-height:0}
+.device-picker{padding:14px;background:#fff;border-top:1px solid var(--line);border-right:1px solid var(--line);display:flex;min-height:0;max-height:68vh;flex-direction:column;gap:7px}
+.device-picker label,.device-picker p{font-size:12px}.device-picker input{width:100%;min-width:0;font:inherit;border:1px solid var(--line);border-radius:7px;padding:8px}.device-tree{overflow:auto;min-height:0;font-size:12px}.device-tree details{padding-left:8px}.device-tree summary{padding:6px 0}.device-tree button{border:0;border-radius:5px;background:#f2f6f6;min-height:32px;text-align:left;width:100%;margin-bottom:3px;padding:4px 6px;font-size:12px}.device-tree button[aria-pressed=true]{background:#d8ece9;color:#075d65}.device-tree button:disabled{color:#6b7a80}
+.workbench:fullscreen .bench-layout,.workbench.expanded .bench-layout{flex:1}.workbench:fullscreen .device-picker,.workbench.expanded .device-picker{max-height:none}
+.case .device{border:2px solid #52616a;box-shadow:0 4px 12px #203c4926;background:#f8fafc;border-radius:14px}
+.case .device.tablet{border:2px solid #65757d;border-radius:9px}
+.case .device.widefold{border:3px solid #6d7782;border-radius:22px}
+.case .device.fold,.case .device.trifold,.case .device.outfold{border:2px solid #5a646b;border-radius:8px}
+.case .device.trifold{border-radius:6px}
+.case .device.apple{border-color:#81828a}
+.case .device .sample{padding-top:16px}.case .device .sensor{width:4px;height:4px;top:4px;background:#374550}
+#rule-form .table input{width:5.6em;border:1px solid #bdcdd3;border-radius:5px;padding:5px;font:inherit}
+#rule-form th,#rule-form td{padding:8px 10px}#rule-form td:first-child{white-space:nowrap}
+#rule-form .rule-status{min-height:1.6em;margin:8px 0;color:#47606a}#reset-rules{padding:0 12px;background:white;border:1px solid var(--line);border-radius:8px}
+@media(max-width:700px){.bench-layout{grid-template-columns:1fr}.device-picker{max-height:215px;border-right:0}.workbench:fullscreen .device-picker,.workbench.expanded .device-picker{max-height:200px}.workbench:fullscreen .bench-layout,.workbench.expanded .bench-layout{grid-template-rows:auto minmax(0,1fr)}}
 </style>
 </head>
 <body>
 <header><nav><a href="./">← Device Atlas 设备库</a><a href="https://www.figma.com/design/XEqop0D0ogQlRW8BVZyqXU/?node-id=22895-147671">Figma 原稿 ↗</a></nav></header>
 <main>
-<section class="hero"><h1>设备适配规则</h1><p>1130 旧版规则 · 屏幕分档、键盘高度与分离布局</p></section>
+
 <section class="comparison" aria-labelledby="comparison-title">
 <div class="workbench" id="workbench">
-<div class="board-title"><div><h2 id="comparison-title">设备适配工作台</h2><p class="muted">按物理短边升序排列 · 统一比例 · 底边对齐</p></div>
+<div class="board-title"><div><h2 id="comparison-title">设备适配画布</h2><p class="muted">按设备形态分组 · 统一比例 · 底边对齐</p></div>
 <div class="actions" role="group" aria-label="画布操作">
 <button id="all-portrait" type="button">全部竖屏</button><button id="all-landscape" type="button">全部横屏</button>
 <button id="zoom-out" type="button" aria-label="缩小">−</button><output id="scale" aria-live="polite"></output><button id="zoom-in" type="button" aria-label="放大">＋</button>
 <button id="fit" type="button">适合窗口</button>
-<button id="add-device" type="button">添加设备</button><button id="calibrate" type="button">校准屏幕</button>
+<button id="calibrate" type="button">校准屏幕</button>
 <button id="real-size" type="button" aria-pressed="false">校准尺寸 1:1</button><button id="fullscreen" type="button" aria-pressed="false">全屏</button>
 </div></div>
+<div class="bench-layout">
+<aside class="device-picker" aria-labelledby="picker-title">
+<h3 id="picker-title">设备检索</h3>
+<label for="device-search">搜索品牌、型号或屏幕</label>
+<input id="device-search" type="search" placeholder="例如 荣耀 Magic V" autocomplete="off">
+<p id="search-status" class="muted" aria-live="polite"></p>
+<div id="device-tree" class="device-tree"></div>
+</aside>
 <div class="board" id="board" tabindex="0" role="region" aria-label="可滚动的设备画布"><div id="comparison"></div></div>
-<div class="board-footer"><p>横向滚动画布查看更多设备。可独立旋转、切换分离键盘和点击键帽试键。校准后可使用 1:1 显示。</p>
-<p>画布按短边分为直板手机（≤90 mm）、折叠屏（>90 至 150 mm）、平板（>150 mm）。设备库的机身形态可能与画布档位不同。原图分界点（mm）　64 · 68 · 73 · 75 · 90 · 139 · 150 · 170 · 200 · 228。超级小屏和超级屏幕在原图中缺少完整键盘参数。</p></div>
-<dialog id="picker" aria-labelledby="picker-title"><form id="add-form">
-<h3 id="picker-title">从设备库添加屏幕</h3>
-<label for="device-search">搜索品牌、型号或屏幕</label><input id="device-search" type="search" autocomplete="off">
-<label for="device-choice">设备屏幕</label><select id="device-choice" size="7" required></select>
-<p class="caption" id="search-status" aria-live="polite"></p>
-<div class="dialog-actions"><button type="button" data-close="picker">取消</button><button id="confirm-device" type="submit">添加到画布</button></div>
-</form></dialog>
+</div>
+<div class="board-footer"><p>同形态设备按物理短边升序排列。横向滚动画布可查看更多设备；校准后可使用 1:1 显示。</p></div>
 <dialog id="calibration" aria-labelledby="calibration-title"><form id="calibration-form">
 <h3 id="calibration-title">手动校准屏幕</h3><p>用实体尺测量下方线段，调整到所选长度后保存。</p>
 <label for="reference">参考长度</label><select id="reference"><option value="50">50 mm</option><option value="100">100 mm</option><option value="85.6">85.6 mm（标准卡片长边）</option></select>
@@ -94,32 +111,14 @@ main,nav{max-width:1540px}.hero{padding-block:27px 22px}.hero h1{font-size:clamp
 <div class="dialog-actions"><button id="reset-height" type="button">恢复默认</button><button type="button" data-close="height-editor">取消</button><button type="submit">应用</button></div>
 </form></dialog>
 </div>
-<template id="preview-template"><article class="case"><div class="tier-label"></div><h3></h3><div class="device-actions"><button data-part="rotate" type="button"></button><button data-part="split" type="button" aria-pressed="false">分离</button><button data-part="remove" type="button">移除</button></div><div class="device" data-part="device"><span class="sensor" aria-hidden="true"></span><div class="status" aria-hidden="true"><span>09:41</span><span>5G ▰</span></div><div class="sample"><strong>便签</strong><p data-part="sample">今天的灵感</p></div><div class="ime"><div class="toolbar" data-part="toolbar"><span>搜狗</span><span>剪贴板</span><span>设置</span></div><div class="keyarea" data-part="keys" aria-label="可点击的示意键盘"></div><div class="inset" data-part="inset"><i></i></div></div></div><div class="short-edge"></div><div class="screen-dimensions"></div><button class="height-values" data-part="edit" type="button"></button><details><summary>适配参数</summary><ul class="metrics"></ul><p class="caption preview-note"></p></details></article></template>
+<template id="preview-template"><article class="case"><div class="tier-label"></div><h3></h3><div class="device-actions"><button data-part="rotate" type="button"></button><button data-part="remove" type="button">移除</button></div><div class="device" data-part="device"><span class="sensor" aria-hidden="true"></span><div class="sample"><p data-part="sample">今天的灵感</p></div><div class="ime"><div class="toolbar" data-part="toolbar"><span>搜狗</span><span>剪贴板</span><span>设置</span></div><div class="keyarea" data-part="keys" aria-label="可点击的示意键盘"></div><div class="inset" data-part="inset"><i></i></div></div></div><div class="short-edge"></div><div class="screen-dimensions"></div><button class="height-values" data-part="edit" type="button"></button><details><summary>适配参数</summary><ul class="metrics"></ul><p class="caption preview-note"></p></details></article></template>
 </section>
-<section class="content"><h2>设备分档</h2><p>按原图的物理短边分界点（mm）排列。设备标称英寸为对角线尺寸，可用于查找机型。</p>
-<div class="table" tabindex="0" role="region" aria-label="设备分档表"><table><thead><tr><th>设备类别</th><th>短边分界点</th><th>典型形态</th></tr></thead><tbody>
-<tr><td>超级小屏</td><td>64 mm</td><td>小尺寸设备，图注为小手机最大宽度</td></tr>
-<tr><td>小屏</td><td>68 / 73 / 75 / 90 mm</td><td>手机，90 mm 为小屏最大宽度</td></tr>
-<tr><td>中屏</td><td>139 / 150 mm</td><td>展开折叠屏、mini 平板，139 mm 为小折叠最大宽度</td></tr>
-<tr><td>大屏</td><td>170 / 200 / 228 mm</td><td>11 英寸、12.6 英寸、超大平板的宽度阈值</td></tr>
-<tr><td>超级屏幕</td><td>位于 228 mm 分界之后</td><td>电视、会议大屏</td></tr>
-</tbody></table></div><p>原图在 90 mm 和 139 mm 两处分界留出余量，分别用于减少手机被归入折叠屏档、小折叠被归入大折叠档的情况。</p></section>
-<section class="content"><h2>键盘高度</h2><p>百分比均相对屏幕短边。毫米值为原图标注，各设备的工具栏和键盘区尺寸可在上方的「适配参数」中查看。</p>
-<div class="table" tabindex="0" role="region" aria-label="键盘高度表"><table><thead><tr><th>设备与方向</th><th>工具栏</th><th>键盘区</th><th>底部</th></tr></thead><tbody>
-<tr><td>手机 · 竖屏</td><td>≤15%</td><td>≤65%</td><td>1.54 mm，≤3%</td></tr>
-<tr><td>手机 · 横屏</td><td>≤10%</td><td>≤50%</td><td>0 mm</td></tr>
-<tr><td>折叠屏 · 横竖屏</td><td>≤6.88%</td><td>≤33.12%</td><td>2.78 mm，≤2.3%</td></tr>
-<tr><td>平板 · 竖屏</td><td>≤9.37%</td><td>≤40.63%</td><td>3.8 mm，≤2.3%</td></tr>
-<tr><td>平板 · 横屏</td><td>约 8.43%</td><td>约 36.57%</td><td>未单列</td></tr>
-</tbody></table></div><p>折叠屏的工具栏与键盘区合计上限为 40%。平板横屏把竖屏的两项占比各乘以 45% ÷ 50%。部分手机示例注明，用默认设计稿尺寸除以 1060 或 1080 得到比例后向上取整。</p></section>
-<section class="content"><h2>分离键盘</h2><div class="table" tabindex="0" role="region" aria-label="分离键盘规则表"><table><thead><tr><th>设备</th><th>单侧宽度</th><th>每侧内缩</th><th>中间最小间距</th></tr></thead><tbody>
-<tr><td>折叠屏</td><td>54.5 mm</td><td>5 mm</td><td>6 mm</td></tr>
-<tr><td>小屏 Pad</td><td>58.5 mm</td><td>3 mm</td><td>15 mm</td></tr>
-<tr><td>中屏 Pad</td><td>68.7 mm</td><td>4.2 mm</td><td>约 16 mm</td></tr>
-<tr><td>大屏 Pad</td><td>71.7 mm</td><td>5 mm</td><td>约 18 mm</td></tr>
-<tr><td>折叠屏上限</td><td>短边的 42%</td><td>短边的 4%</td><td>短边的 5%</td></tr>
-<tr><td>平板上限</td><td>短边的 42%</td><td>短边的 3%</td><td>短边的 10%</td></tr>
-</tbody></table></div></section>
+<form id="rule-form">
+<section class="content"><h2>设备分档</h2><p>设备形态沿用设备库。以下物理短边上限决定各形态使用哪组键盘规则，修改即更新画布。</p><div id="size-rules" class="table"></div></section>
+<section class="content"><h2>键盘高度</h2><p>分别为横竖屏设置默认毫米值和相对短边的比例上限。单台设备的手动高度优先。</p><div id="height-rules" class="table"></div></section>
+<section class="content"><h2>分离键盘</h2><p>修改后可在上方每台设备的「适配参数」中查看计算值。当前画布采用全宽键盘。</p><div id="split-rules" class="table"></div></section>
+<p class="rule-status" id="rule-status" aria-live="polite"></p><button id="reset-rules" type="button">恢复默认规则</button>
+</form>
 <section class="content"><h2>原图待确认项</h2><details class="notes" open><summary>边界、数值和优先级</summary><ul>
 <li>分界点恰好相等时的归属未统一注明。Pixel 9 Pro Fold 标注为 150.2 mm，略高于中屏上限 150 mm，原图未写明是否单独适配。</li>
 <li>手机横屏有两组数值，例如 1080 px 示例附近分别写着 6.94 / 34.21 mm 和 6.62 / 30.98 mm。预览采用主标注的第一组。</li>
@@ -131,12 +130,12 @@ main,nav{max-width:1540px}.hero{padding-block:27px 22px}.hero h1{font-size:clamp
 <script id="keyboard-catalog" type="application/json">__KEYBOARD_CATALOG__</script>
 <script>
 const models = [
-  {name:'1080 px 手机样例', short:69.4, ratio:1.997, type:'phone', portrait:[9.13,43.79,1.54], landscape:[6.94,34.21,0], estimated:true},
-  {name:'小折叠 · Find N2 展开样例', short:132.2, ratio:1.17, type:'fold', portrait:[9,43.72,2.78], split:[54.5,5,6]},
-  {name:'大折叠 · Mate Xs 2 展开样例', short:139.3, ratio:1.07, type:'fold', portrait:[9.22,44.35,2.78], split:[54.5,5,6]},
-  {name:'小屏 Pad · 11 英寸档', short:154.84, ratio:1.29, type:'pad', portrait:[13.4,58.7,3.8], split:[58.5,3,15]},
-  {name:'中屏 Pad · 12.6 英寸档', short:189.11, ratio:1.46, type:'pad', portrait:[14.5,62.9,3.8], split:[68.7,4.2,16]},
-  {name:'大屏 Pad · 12.6 英寸以上', short:208.6, ratio:1.46, type:'pad', portrait:[15.7,68.1,3.8], split:[71.7,5,18]}
+  {name:'1080 px 手机样例', short:69.4, ratio:1.997, type:'phone', portrait:[9.13,43.79,1.54], landscape:[6.94,34.21,0], estimated:true,kind:'phone'},
+  {name:'小折叠 · Find N2 展开样例', short:132.2, ratio:1.17, type:'fold', kind:'fold', portrait:[9,43.72,2.78], split:[54.5,5,6]},
+  {name:'大折叠 · Mate Xs 2 展开样例', short:139.3, ratio:1.07, type:'fold', kind:'fold', portrait:[9.22,44.35,2.78], split:[54.5,5,6]},
+  {name:'小屏 Pad · 11 英寸档', short:154.84, ratio:1.29, type:'pad', kind:'tablet', portrait:[13.4,58.7,3.8], split:[58.5,3,15]},
+  {name:'中屏 Pad · 12.6 英寸档', short:189.11, ratio:1.46, type:'pad', kind:'tablet', portrait:[14.5,62.9,3.8], split:[68.7,4.2,16]},
+  {name:'大屏 Pad · 12.6 英寸以上', short:208.6, ratio:1.46, type:'pad', kind:'tablet', portrait:[15.7,68.1,3.8], split:[71.7,5,18]}
 ];
 const caps = {
   phone:{portrait:[15,65,3],landscape:[10,50,0]},
@@ -172,22 +171,43 @@ function makeGroup(layout, width) {
   return group;
 }
 
+const groupNames = {phone:'直板手机',widefold:'阔折叠',fold:'横折叠',trifold:'三折叠',flip:'竖折叠',outfold:'外折叠',tablet:'平板'};
+const groupOrder = Object.keys(groupNames);
+const defaultRules = {
+  cuts:[139,170,200],
+  heights:models.map(model => ({
+    portrait:[...model.portrait],
+    landscape:model.type === 'pad' ? [8.433,36.567,model.portrait[2]] : [...(model.landscape || model.portrait)],
+    caps:structuredClone(caps[model.type])
+  })),
+  splits:models.slice(1).map(model => [...model.split,42,model.type === 'fold' ? 4 : 3,model.type === 'fold' ? 5 : 10])
+};
+let rules = structuredClone(defaultRules);
+function ruleIndex(item) {
+  if (item.type === 'phone') return 0;
+  if (item.type === 'fold') return item.short <= rules.cuts[0] ? 1 : 2;
+  return item.short <= rules.cuts[1] ? 3 : item.short <= rules.cuts[2] ? 4 : 5;
+}
+const ruleNames = ['直板手机','折叠屏 · 小档','折叠屏 · 大档','平板 · 小档','平板 · 中档','平板 · 大档'];
+
 function defaultHeights(item, direction) {
-  const fallback = caps[item.type][direction].map(value => item.short * value / 100);
-  const raw = item.type === 'pad' && direction === 'landscape'
-    ? [fallback[0],fallback[1],item.portrait[2]]
-    : (item[direction] || item.portrait);
-  return raw.map((value,index) => Math.min(value,fallback[index]));
+  const rule = rules.heights[ruleIndex(item)];
+  const limit = rule.caps[direction].map(value => item.short * value / 100);
+  const raw = [...rule[direction]];
+  if (item.type === 'pad' && direction === 'landscape') {
+    raw[0] *= item.short / 100;
+    raw[1] *= item.short / 100;
+  }
+  return raw.map((value,index) => Math.min(value,limit[index]));
 }
 
 const heightLabels = ['工具条','键盘区','底部抬高'];
 
-function render(card, item, direction, split, scale, override) {
+function render(card, item, direction, scale, override) {
   const part = name => card.querySelector('[data-part="' + name + '"]');
   const keys = part('keys');
   const sample = part('sample');
   const isLandscape = direction === 'landscape';
-  const padLandscape = item.type === 'pad' && isLandscape;
   const heights = override || defaultHeights(item,direction);
   part('edit').replaceChildren(...heights.map((height,index) => {
     const label = document.createElement('span');
@@ -197,16 +217,15 @@ function render(card, item, direction, split, scale, override) {
   part('edit').setAttribute('aria-label',item.name + '，修改键盘高度');
   const physicalWidth = isLandscape ? item.short * item.ratio : item.short;
   const physicalHeight = isLandscape ? item.short : item.short * item.ratio;
-  const frame = item.type === 'phone' ? 10 : 14;
+  const frame = item.kind === 'widefold' ? 6 : 4;
   const pixels = value => value * scale;
   const device = part('device');
-  device.classList.toggle('pad',item.type !== 'phone');
+  device.className = 'device ' + item.kind + (item.brand === '苹果' ? ' apple' : '');
   card.style.width = Math.max(154, pixels(physicalWidth) + frame) + 'px';
   card.querySelector('.screen-dimensions').textContent =
     physicalWidth.toFixed(1) + ' × ' + physicalHeight.toFixed(1) + ' mm';
   part('rotate').textContent = (isLandscape ? '横屏' : '竖屏') + ' ↻';
   part('rotate').setAttribute('aria-label', item.name + '，当前' + (isLandscape ? '横屏，切换竖屏' : '竖屏，切换横屏'));
-  part('split').setAttribute('aria-pressed', String(split));
   device.style.width = pixels(physicalWidth)+frame+'px';
   device.style.height = pixels(physicalHeight)+frame+'px';
   ['toolbar','keys','inset'].forEach((id,index) => {
@@ -217,26 +236,17 @@ function render(card, item, direction, split, scale, override) {
     ['物理短边', (item.estimated ? '约 ' : '') + mm(item.short)],
     ['工具栏',mm(heights[0])],
     ['键盘区',mm(heights[1])],
-    ['底部',mm(heights[2])+(padLandscape?'（示意）':'')]
+    ['底部抬高',mm(heights[2])]
   ];
-  if (split && item.split) {
-    const [preferredWidth,preferredInset,minimumGap] = item.split;
-    const fold = item.type === 'fold';
-    const widthCap = item.short * .42;
-    const insetCap = item.short * (fold ? .04 : .03);
-    const gapCap = item.short * (fold ? .05 : .10);
-    const gap = Math.min(minimumGap,gapCap);
-    const minSide = Math.min(preferredInset,insetCap);
-    const groupWidth = Math.min(preferredWidth,widthCap,(physicalWidth-2*minSide-gap)/2);
-    keys.style.columnGap = pixels(gap)+'px';
-    keys.append(
-      makeGroup([...rows.map(row => [...row.slice(0,Math.ceil(row.length/2))]),['123','空格']],pixels(groupWidth)),
-      makeGroup([...rows.map(row => [...row.slice(Math.ceil(row.length/2))]),['⌫','回车']],pixels(groupWidth))
-    );
-    metrics.push(['单侧键盘宽度',mm(groupWidth)],['中间间距',mm(gap)],['两侧留白（每侧）',mm((physicalWidth-2*groupWidth-gap)/2)]);
-  } else {
-    keys.style.columnGap = '0';
-    keys.append(makeGroup([[...rows[0]],[...rows[1]],[...rows[2],'⌫'],bottom],pixels(physicalWidth)));
+  keys.append(makeGroup([[...rows[0]],[...rows[1]],[...rows[2],'⌫'],bottom],pixels(physicalWidth)));
+  const index = ruleIndex(item);
+  metrics.unshift(['适用规则',ruleNames[index]]);
+  if (index > 0) {
+    const [width,inset,gap,widthCap,insetCap,gapCap] = rules.splits[index - 1];
+    const actualGap = Math.min(gap,item.short * gapCap / 100,physicalWidth);
+    const actualInset = Math.min(inset,item.short * insetCap / 100,(physicalWidth - actualGap)/2);
+    const actualWidth = Math.min(width,item.short * widthCap / 100,(physicalWidth - 2*actualInset - actualGap)/2);
+    metrics.push(['分离规则 · 单侧宽度',mm(actualWidth)],['分离规则 · 内缩',mm(actualInset)],['分离规则 · 间距',mm(actualGap)]);
   }
   card.querySelector('.metrics').replaceChildren(...metrics.map(([label,value]) => {
     const row = document.createElement('li');
@@ -246,10 +256,8 @@ function render(card, item, direction, split, scale, override) {
     return row;
   }));
   const notes = [override ? '当前使用手动高度。' : '高度按主标注与短边上限取较小值。'];
-  if (item.id) notes.push('设备尺寸来自设备库，高度默认参考所在档位的最近样例。');
+  if (item.id) notes.push('设备尺寸来自设备库，高度由当前档位规则计算。');
   if (item.estimated && !item.id) notes.push('短边按原图工具栏尺寸及其占比估算。');
-  if (padLandscape && !override) notes.push('原图未单列横屏底部，预览沿用竖屏值。');
-  if (split) notes.push('预览优先按间距比例上限，键区居中，实际留白随屏宽变化。');
   card.querySelector('.preview-note').textContent = notes.join('');
   keys.onclick = event => {
     const label = event.target.closest('button')?.dataset.key;
@@ -267,30 +275,22 @@ const board = byId('board');
 let scale = 1.15;
 let fitting = false;
 const previews = [];
-const tierNames = {phone:'直板手机 ≤90 mm',fold:'折叠屏 90–150 mm',pad:'平板 >150 mm'};
-function sizeTier(short) {
-  return short <= 90 ? 'phone' : short <= 150 ? 'fold' : 'pad';
-}
 
 function insertPreview(item) {
   const card = byId('preview-template').content.firstElementChild.cloneNode(true);
   card.querySelector('h3').textContent = item.name;
   card.querySelector('.short-edge').textContent = '短边 ' + (item.estimated ? '≈ ' : '') + mm(item.short);
   const control = name => card.querySelector('[data-part="' + name + '"]');
-  const preview = {card,item,direction:'portrait',split:false,overrides:{}};
-  control('split').hidden = !item.split;
+  const preview = {card,item,direction:'portrait',overrides:{}};
   control('remove').hidden = !item.id;
   control('remove').onclick = () => {
     previews.splice(previews.indexOf(preview),1);
     syncAxis();
+    refreshTree();
   };
   control('rotate').onclick = () => {
     preview.direction = preview.direction === 'portrait' ? 'landscape' : 'portrait';
     updateCanvas();
-  };
-  control('split').onclick = () => {
-    preview.split = !preview.split;
-    drawPreview(preview);
   };
   control('edit').onclick = () => openHeightEditor(preview);
   previews.push(preview);
@@ -298,20 +298,20 @@ function insertPreview(item) {
 }
 
 function syncAxis() {
-  previews.sort((first,second) => first.item.short - second.item.short);
+  previews.sort((first,second) => groupOrder.indexOf(first.item.kind) - groupOrder.indexOf(second.item.kind) || first.item.short - second.item.short);
   let previous = '';
   for (const {card,item} of previews) {
-    const type = sizeTier(item.short);
+    const type = item.kind;
     card.classList.toggle('tier-start',type !== previous);
-    card.querySelector('.tier-label').textContent = type !== previous ? tierNames[type] : '';
+    card.querySelector('.tier-label').textContent = type !== previous ? groupNames[type] : '';
     previous = type;
   }
   canvas.replaceChildren(...previews.map(preview => preview.card));
   updateCanvas();
 }
 
-function drawPreview({card,item,direction,split,overrides}) {
-  render(card,item,direction,split,scale,overrides[direction]);
+function drawPreview({card,item,direction,overrides}) {
+  render(card,item,direction,scale,overrides[direction]);
 }
 
 function fitScale() {
@@ -322,7 +322,7 @@ function fitScale() {
     const candidate = (low + high) / 2;
     const width = previews.reduce((sum,{item,direction}) => {
       const screen = item.short * (direction === 'landscape' ? item.ratio : 1);
-      return sum + Math.max(154,screen * candidate + (item.type === 'phone' ? 10 : 14));
+      return sum + Math.max(154,screen * candidate + (item.kind === 'widefold' ? 6 : 4));
     },0);
     if (width > available) high = candidate;
     else low = candidate;
@@ -365,40 +365,135 @@ byId('fit').onclick = () => {
   updateCanvas();
   board.scrollLeft = 0;
 };
-const catalog = JSON.parse(byId('keyboard-catalog').textContent);
-const catalogById = new Map(catalog.map(item => [item.id,item]));
+const catalog = JSON.parse(byId('keyboard-catalog').textContent).devices;
 const search = byId('device-search');
-const choices = byId('device-choice');
-function refreshPicker() {
+const tree = byId('device-tree');
+const openBranches = new Set();
+function kindOf(device) {
+  if (device.foldCategory === '阔折叠') return 'widefold';
+  if (device.type === '平板') return 'tablet';
+  return {'三折':'trifold','竖折':'flip','外折':'outfold','横折':'fold'}[device.form] || 'phone';
+}
+function screenItem(device, screen, index) {
+  const {wpx,hpx,diagonal,ppiKind,ppi} = screen;
+  if (!(wpx > 0 && hpx > 0) || screen.shape === 'circle') return null;
+  const density = (['官方','公开'].includes(ppiKind) && ppi) || (diagonal > 0 && Math.hypot(wpx,hpx)/diagonal) || ppi;
+  if (!(density > 0)) return null;
+  const kind = kindOf(device);
+  return {
+    id:device.id + ':' + index, name:device.model + ' · ' + screen.name, brand:device.brand,
+    short:Math.min(wpx,hpx)*25.4/density, ratio:Math.max(wpx,hpx)/Math.min(wpx,hpx),
+    type:kind === 'tablet' ? 'pad' : kind === 'phone' ? 'phone' : 'fold', kind, estimated:true
+  };
+}
+function branch(label, key, expanded) {
+  const entry = document.createElement('details');
+  const summary = document.createElement('summary');
+  summary.textContent = label;
+  entry.append(summary);
+  entry.open = expanded || openBranches.has(key);
+  summary.onclick = () => { if (entry.open) openBranches.delete(key); else openBranches.add(key); };
+  return entry;
+}
+function refreshTree() {
   const query = search.value.trim().toLowerCase();
-  const added = new Set(previews.map(preview => preview.item.id));
-  const matches = catalog.filter(item => !added.has(item.id) && item.name.toLowerCase().includes(query));
-  choices.replaceChildren(...matches.map(item => new Option(item.name + ' · ' + mm(item.short),item.id)));
-  choices.selectedIndex = matches.length ? 0 : -1;
-  byId('confirm-device').disabled = !matches.length;
-  byId('search-status').textContent = matches.length ? matches.length + ' 个屏幕' : '没有匹配的可添加屏幕';
+  const matches = catalog.filter(device => [device.brand,device.model,...device.screens.map(screen => screen.name)]
+    .join(' ').toLowerCase().includes(query));
+  const scroll = tree.scrollTop;
+  const groups = groupOrder.map(kind => {
+    const devices = matches.filter(device => kindOf(device) === kind);
+    if (!devices.length) return null;
+    const group = branch(groupNames[kind] + ' · ' + devices.length,kind,Boolean(query));
+    for (const device of devices) {
+      const entry = branch(device.brand + ' ' + device.model,device.id,Boolean(query) && matches.length <= 12);
+      device.screens.forEach((screen,index) => {
+        const item = screenItem(device,screen,index);
+        const button = document.createElement('button');
+        const selected = item && previews.find(preview => preview.item.id === item.id);
+        button.textContent = screen.name + (item ? ' · ' + mm(item.short) + (selected ? ' · 已添加' : '') : ' · 尺寸待核实');
+        button.disabled = !item;
+        button.setAttribute('aria-pressed',String(Boolean(selected)));
+        button.onclick = () => {
+          const preview = selected || insertPreview(item);
+          if (!selected) { syncAxis(); refreshTree(); }
+          preview.card.scrollIntoView({block:'nearest',inline:'center'});
+        };
+        entry.append(button);
+      });
+      group.append(entry);
+    }
+    return group;
+  }).filter(Boolean);
+  tree.replaceChildren(...groups);
+  tree.scrollTop = scroll;
+  byId('search-status').textContent = matches.length + ' / ' + catalog.length + ' 款';
 }
-search.oninput = refreshPicker;
-byId('add-device').onclick = () => {
-  search.value = '';
-  refreshPicker();
-  byId('picker').showModal();
-  search.focus();
+search.oninput = refreshTree;
+openBranches.add('phone');
+
+const ruleForm = byId('rule-form');
+function ruleInput(path, value, label, max = 500) {
+  return '<input type="number" min="0" max="' + max + '" step="any" required aria-label="' +
+    label + '" data-rule="' + path + '" value="' + value + '">';
+}
+function ruleTable(headers, rows) {
+  return '<table><thead><tr>' + headers.map(label => '<th scope="col">' + label + '</th>').join('') +
+    '</tr></thead><tbody>' + rows.map(cells => '<tr><th scope="row">' + cells[0] + '</th>' +
+      cells.slice(1).map(cell => '<td>' + cell + '</td>').join('') + '</tr>').join('') + '</tbody></table>';
+}
+function drawRules() {
+  const cutNames = ['折叠屏小档上限','平板小档上限','平板中档上限'];
+  byId('size-rules').innerHTML = ruleTable(['分界','物理短边（mm）'],cutNames.map((name,index) =>
+    [name,ruleInput('cuts.'+index,rules.cuts[index],name)]));
+  const fields = ['工具条','键盘区','底部抬高'];
+  byId('height-rules').innerHTML = ruleTable(['规则档位','方向',...fields,...fields.map(label => label+'上限 (%)')],
+    rules.heights.flatMap((rule,index) => ['portrait','landscape'].map(direction => {
+      const label = direction === 'portrait' ? '竖屏' : '横屏';
+      const percent = index >= 3 && direction === 'landscape';
+      return [ruleNames[index],label,
+        ...rule[direction].map((value,field) => ruleInput('heights.'+index+'.'+direction+'.'+field,value,
+          ruleNames[index]+label+fields[field],percent && field < 2 ? 100 : 500) + (percent && field < 2 ? ' %' : ' mm')),
+        ...rule.caps[direction].map((value,field) => ruleInput('heights.'+index+'.caps.'+direction+'.'+field,value,
+          ruleNames[index]+label+fields[field]+'上限',100))];
+    })));
+  const splitFields = ['单侧宽度（mm）','内缩（mm）','最小间距（mm）','宽度上限 (%)','内缩上限 (%)','间距上限 (%)'];
+  byId('split-rules').innerHTML = ruleTable(['规则档位',...splitFields],rules.splits.map((values,index) =>
+    [ruleNames[index+1],...values.map((value,field) => ruleInput('splits.'+index+'.'+field,value,
+      ruleNames[index+1]+splitFields[field],field >= 3 ? 100 : 500))]));
+}
+ruleForm.onsubmit = event => event.preventDefault();
+ruleForm.oninput = event => {
+  const path = event.target.dataset.rule;
+  if (!path) return;
+  const inputs = [...ruleForm.querySelectorAll('[data-rule]')];
+  const status = byId('rule-status');
+  if (inputs.some(input => !input.validity.valid)) {
+    status.textContent = '请填入有效范围内的数字。';
+    return;
+  }
+  const next = structuredClone(rules);
+  for (const input of inputs) {
+    const keys = input.dataset.rule.split('.');
+    const field = keys.pop();
+    keys.reduce((target,key) => target[key],next)[field] = input.valueAsNumber;
+  }
+  if (next.cuts[1] >= next.cuts[2]) {
+    status.textContent = '平板小档上限须小于中档上限。';
+    return;
+  }
+  if (next.heights.some(rule => Object.values(rule.caps).some(limits => limits.reduce((sum,value) => sum + value,0) > 100))) {
+    status.textContent = '同一方向的三项高度上限之和不能超过 100%。';
+    return;
+  }
+  rules = next;
+  status.textContent = '规则已更新至上方画布。';
+  updateCanvas();
 };
-function catalogPreview(screen) {
-  const type = sizeTier(screen.short);
-  const nearest = models.filter(item => item.type === type).reduce((best,item) =>
-    Math.abs(item.short - screen.short) < Math.abs(best.short - screen.short) ? item : best);
-  return {...nearest,...screen,type,estimated:true};
-}
-byId('add-form').onsubmit = event => {
-  event.preventDefault();
-  const screen = catalogById.get(choices.value);
-  if (!screen || previews.some(preview => preview.item.id === screen.id)) return;
-  const preview = insertPreview(catalogPreview(screen));
-  syncAxis();
-  byId('picker').close();
-  preview.card.scrollIntoView({block:'nearest',inline:'center'});
+byId('reset-rules').onclick = () => {
+  rules = structuredClone(defaultRules);
+  drawRules();
+  updateCanvas();
+  byId('rule-status').textContent = '已恢复默认规则。';
 };
 
 const editFields = ['edit-toolbar','edit-keys','edit-inset'].map(byId);
@@ -511,6 +606,8 @@ document.addEventListener('keydown',event => {
 window.addEventListener('resize', () => { if (fitting || realSize) updateCanvas(); });
 models.forEach(insertPreview);
 syncAxis();
+refreshTree();
+drawRules();
 </script>
 </body>
 </html>
